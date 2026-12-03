@@ -1135,6 +1135,109 @@ section {
   to { background-position: -200% 0; }
 }
 
+/* ---------- Activity page: language bar + push timeline ---------- */
+#gh-stats {
+  margin-bottom: 2.5rem;
+}
+
+.lang-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--border);
+  gap: 2px;
+}
+
+.lang-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.gh-events {
+  list-style: none;
+  max-width: 820px;
+  border-left: 2px solid var(--border);
+  padding-left: 2rem;
+}
+
+.gh-event {
+  position: relative;
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.gh-event::before {
+  content: "";
+  position: absolute;
+  left: calc(-2rem - 7px);
+  top: 1.5rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--bg-alt);
+}
+
+.gh-event.gh-skeleton {
+  min-height: 70px;
+}
+
+.gh-event-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.gh-event-top a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.gh-event-top time {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.branch {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  margin-left: 0.3rem;
+}
+
+.gh-commits {
+  list-style: none;
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.gh-commits li {
+  margin-top: 0.3rem;
+}
+
+.gh-commits code {
+  font-size: 0.8rem;
+  color: var(--accent-2);
+  margin-right: 0.4rem;
+}
+
+.gh-event-empty {
+  color: var(--text-muted);
+}
+
 /* ---------- Command palette (Ctrl + K) ---------- */
 .cmdk-trigger {
   display: inline-flex;
@@ -1503,6 +1606,12 @@ kbd {
 .btn.magnetic {
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow var(--transition), background var(--transition), border-color var(--transition);
+}
+
+@media (max-width: 1024px) {
+  .nav-links {
+    gap: 1.4rem;
+  }
 }
 
 @media (max-width: 860px) {

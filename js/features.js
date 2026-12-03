@@ -1,6 +1,6 @@
 /* =========================================================
    Portfolio – extra features
-   1. GitHub feed           5. Text scramble on headings
+   1. GitHub activity       5. Text scramble on headings
    2. Command palette       6. Magnetic buttons
    3. Konami code + console 7. Contact form
    4. CV button check
@@ -30,41 +30,55 @@ document.addEventListener("DOMContentLoaded", () => {
   initContactForm();
 });
 
-/* ---------- 1. GitHub feed ---------- */
+/* ---------- 1. GitHub (used on activity.html) ---------- */
 async function initGithubFeed() {
+  initGithubEvents(); // runs in parallel with the repos below
+
   const grid = document.querySelector("#github-feed");
-  if (!grid) return;
+  const statsBox = document.querySelector("#gh-stats");
+  if (!grid && !statsBox) return;
   const status = document.querySelector(".gh-status");
 
   try {
-    const repos = await getRepos();
-    const list = repos.filter((r) => !r.fork).slice(0, 6);
-    if (!list.length) throw new Error("No repositories");
+    const repos = (await getJSON(
+      `https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=100`,
+      "gh-repos"
+    )).filter((r) => !r.fork);
+    if (!repos.length) throw new Error("No repositories");
 
-    grid.innerHTML = list.map(repoCard).join("");
-
+    // Repository cards
+    if (grid) {
+      const limit = Number(grid.dataset.limit) || 6;
+      grid.innerHTML = repos.slice(0, limit).map(repoCard).join("");
+    }
     if (status) {
-      status.textContent = `${GITHUB_USER} last pushed code ${timeAgo(list[0].pushed_at)}.`;
+      status.textContent = `Sorted by latest push · ${repos.length} public ${repos.length === 1 ? "repository" : "repositories"}`;
+    }
+
+    // Stats + language bar
+    if (statsBox) {
+      const languages = countLanguages(repos);
+      setStat("repos", repos.length);
+      setStat("languages", Object.keys(languages).length);
+      setStat("last-push", shortTimeAgo(repos[0].pushed_at));
+      renderLanguageBar(languages);
     }
   } catch (err) {
-    grid.innerHTML = "";
+    if (grid) grid.innerHTML = "";
     if (status) {
       status.innerHTML = `Couldn't load GitHub right now – <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">visit my profile ↗</a>`;
     }
   }
 }
 
-// Fetch repos, cached for 10 minutes so we don't hit GitHub's rate limit
-async function getRepos() {
-  const key = "gh-repos";
+// Fetch JSON, cached for 10 minutes so we don't hit GitHub's rate limit (60 calls/hour)
+async function getJSON(url, key) {
   try {
     const cached = JSON.parse(sessionStorage.getItem(key));
     if (cached && Date.now() - cached.time < 10 * 60 * 1000) return cached.data;
   } catch (e) {}
 
-  const res = await fetch(
-    `https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=12`
-  );
+  const res = await fetch(url);
   if (!res.ok) throw new Error("GitHub responded " + res.status);
   const data = await res.json();
 
@@ -72,6 +86,90 @@ async function getRepos() {
     sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), data }));
   } catch (e) {}
   return data;
+}
+
+function setStat(name, value) {
+  const el = document.querySelector(`[data-stat="${name}"]`);
+  if (el) el.textContent = value;
+}
+
+function countLanguages(repos) {
+  const counts = {};
+  repos.forEach((r) => {
+    if (r.language) counts[r.language] = (counts[r.language] || 0) + 1;
+  });
+  return counts;
+}
+
+function renderLanguageBar(languages) {
+  const wrap = document.querySelector("#gh-languages");
+  if (!wrap) return;
+  const total = Object.values(languages).reduce((a, b) => a + b, 0);
+  if (!total) return;
+
+  const sorted = Object.entries(languages).sort((a, b) => b[1] - a[1]);
+  wrap.querySelector(".lang-bar").innerHTML = sorted
+    .map(([lang, n]) => `<span style="width:${(n / total) * 100}%;background:${LANG_COLORS[lang] || "var(--accent)"}" title="${escapeHtml(lang)}"></span>`)
+    .join("");
+  wrap.querySelector(".lang-legend").innerHTML = sorted
+    .map(([lang, n]) => `<li><span class="lang-dot" style="--c:${LANG_COLORS[lang] || "var(--accent)"}">${escapeHtml(lang)}</span> ${Math.round((n / total) * 100)}%</li>`)
+    .join("");
+  wrap.hidden = false;
+}
+
+// Timeline of recent pushes from GitHub's public events
+async function initGithubEvents() {
+  const list = document.querySelector("#gh-events");
+  if (!list) return;
+
+  try {
+    const events = await getJSON(
+      `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=100`,
+      "gh-events"
+    );
+    const pushes = events.filter((e) => e.type === "PushEvent").slice(0, 10);
+    if (!pushes.length) throw new Error("No pushes");
+
+    list.innerHTML = pushes.map(eventItem).join("");
+  } catch (err) {
+    list.innerHTML = `<li class="gh-event-empty">No recent public activity to show right now.</li>`;
+  }
+}
+
+function eventItem(event) {
+  const repo = event.repo.name.split("/")[1];
+  const branch = (event.payload.ref || "").replace("refs/heads/", "");
+  const commits = event.payload.commits || [];
+  const count = event.payload.size || commits.length;
+  const url = `https://github.com/${event.repo.name}`;
+
+  const title = count
+    ? `Pushed ${count} ${count === 1 ? "commit" : "commits"} to <a href="${url}" target="_blank" rel="noopener">${escapeHtml(repo)}</a>`
+    : `Pushed to <a href="${url}" target="_blank" rel="noopener">${escapeHtml(repo)}</a>`;
+
+  const messages = commits
+    .slice(0, 3)
+    .map((c) => `<li><code>${c.sha.slice(0, 7)}</code> ${escapeHtml(c.message.split("\n")[0])}</li>`)
+    .join("");
+
+  return `
+    <li class="gh-event">
+      <div class="gh-event-top">
+        <span>${title}${branch ? ` <span class="branch">${escapeHtml(branch)}</span>` : ""}</span>
+        <time datetime="${event.created_at}">${timeAgo(event.created_at)}</time>
+      </div>
+      ${messages ? `<ul class="gh-commits">${messages}</ul>` : ""}
+    </li>`;
+}
+
+function shortTimeAgo(dateString) {
+  const minutes = Math.round((Date.now() - new Date(dateString)) / 60000);
+  if (minutes < 60) return `${Math.max(minutes, 1)}m ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  return `${Math.round(days / 30)}mo ago`;
 }
 
 const LANG_COLORS = {
@@ -125,6 +223,7 @@ function initCommandPalette() {
   const commands = [
     { group: "Navigate", icon: "🏠", label: "Home", run: () => go("index.html") },
     { group: "Navigate", icon: "🗂️", label: "Projects", run: () => go("projects.html") },
+    { group: "Navigate", icon: "📈", label: "Activity", run: () => go("activity.html") },
     { group: "Navigate", icon: "👋", label: "About me", run: () => go("about.html") },
     { group: "Navigate", icon: "✉️", label: "Contact", run: () => go("about.html#contact") },
     { group: "Actions", icon: "🌓", label: "Toggle light / dark mode", run: () => document.querySelector(".theme-toggle")?.click() },
