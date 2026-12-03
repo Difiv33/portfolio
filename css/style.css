@@ -1519,6 +1519,76 @@ kbd {
   color: var(--accent);
 }
 
+/* ---------- Contact page layout ---------- */
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+.contact-info {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.contact-card {
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.contact-card .hero-eyebrow {
+  margin: 0;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.contact-card h3 {
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.contact-card p {
+  margin-bottom: 1rem;
+  word-break: break-word;
+}
+
+.contact-card a:hover {
+  color: var(--accent);
+}
+
+.contact-list {
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.contact-layout .contact-form {
+  margin: 0;
+  max-width: none;
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.contact-layout .contact-form input,
+.contact-layout .contact-form textarea {
+  background: var(--bg);
+}
+
+@media (max-width: 860px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Contact form ---------- */
 .contact-form {
   max-width: 640px;

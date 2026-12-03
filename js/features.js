@@ -225,7 +225,7 @@ function initCommandPalette() {
     { group: "Navigate", icon: "🗂️", label: "Projects", run: () => go("projects.html") },
     { group: "Navigate", icon: "📈", label: "Activity", run: () => go("activity.html") },
     { group: "Navigate", icon: "👋", label: "About me", run: () => go("about.html") },
-    { group: "Navigate", icon: "✉️", label: "Contact", run: () => go("about.html#contact") },
+    { group: "Navigate", icon: "✉️", label: "Contact", run: () => go("contact.html") },
     { group: "Actions", icon: "🌓", label: "Toggle light / dark mode", run: () => document.querySelector(".theme-toggle")?.click() },
     { group: "Actions", icon: "📋", label: "Copy e-mail address", run: copyEmail },
     { group: "Actions", icon: "📄", label: "Download CV", run: () => go("cv/Alexander-Oberg-CV.pdf"), needsCv: true },
