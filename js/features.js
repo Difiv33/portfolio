@@ -32,7 +32,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* ---------- 1. GitHub (used on activity.html) ---------- */
 async function initGithubFeed() {
-  initGithubEvents(); // runs in parallel with the repos below
+  initGithubEvents(); // these two run in parallel with the repos below
+  initGithubPushes();
 
   const grid = document.querySelector("#github-feed");
   const statsBox = document.querySelector("#gh-stats");
@@ -175,6 +176,48 @@ function commitItem(c) {
         <span>in</span>
         <a href="https://github.com/${GITHUB_USER}/${c.repoName}" target="_blank" rel="noopener">${escapeHtml(c.repoName)}</a>
       </div>
+    </li>`;
+}
+
+// Recent pushes from GitHub's public activity feed
+async function initGithubPushes() {
+  const list = document.querySelector("#gh-pushes");
+  if (!list) return;
+
+  try {
+    const events = await getJSON(
+      `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=100`,
+      "gh-events"
+    );
+    const pushes = events.filter((e) => e.type === "PushEvent").slice(0, 8);
+    if (!pushes.length) throw new Error("No pushes");
+
+    list.innerHTML = pushes.map(pushItem).join("");
+  } catch (err) {
+    list.innerHTML = `<li class="gh-event-empty">No public pushes in the last 30 days.</li>`;
+  }
+}
+
+function pushItem(event) {
+  const repo = event.repo.name.split("/")[1];
+  const branch = (event.payload.ref || "").replace("refs/heads/", "");
+  const count = event.payload.size || (event.payload.commits || []).length;
+  const { before, head } = event.payload;
+  const repoUrl = `https://github.com/${event.repo.name}`;
+
+  const what = count ? `${count} ${count === 1 ? "commit" : "commits"} to` : "to";
+  const compare =
+    before && head && !/^0+$/.test(before)
+      ? `<a href="${repoUrl}/compare/${before.slice(0, 7)}...${head.slice(0, 7)}" target="_blank" rel="noopener">View changes ↗</a>`
+      : "";
+
+  return `
+    <li class="gh-event">
+      <div class="gh-event-top">
+        <span>Pushed ${what} <a href="${repoUrl}" target="_blank" rel="noopener">${escapeHtml(repo)}</a>${branch ? ` <span class="branch">${escapeHtml(branch)}</span>` : ""}</span>
+        <time datetime="${event.created_at}">${timeAgo(event.created_at)}</time>
+      </div>
+      ${compare || head ? `<div class="commit-meta">${head ? `<code>${head.slice(0, 7)}</code>` : ""}${compare}</div>` : ""}
     </li>`;
 }
 

@@ -1263,6 +1263,17 @@ section {
   font-weight: 500;
 }
 
+.sub-heading {
+  margin-top: 5rem;
+  margin-bottom: 1rem;
+}
+
+.gh-note {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 2rem;
+}
+
 .gh-event-empty {
   color: var(--text-muted);
 }
