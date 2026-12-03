@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   initMobileMenu();
   initHeaderOnScroll();
+  initBannerParallax();
   initScrollProgress();
   initBackToTop();
   initReveal();
@@ -84,9 +85,31 @@ function initHeaderOnScroll() {
   const header = document.querySelector(".site-header");
   if (!header) return;
 
-  const update = () => header.classList.toggle("scrolled", window.scrollY > 40);
+  // The menu gets its background once the banner has scrolled away
+  const banner = document.querySelector(".banner");
+  const update = () => {
+    const limit = banner ? banner.offsetHeight : 40;
+    header.classList.toggle("scrolled", window.scrollY >= limit - 1);
+  };
   update();
   window.addEventListener("scroll", update, { passive: true });
+}
+
+/* ---------- Banner image moves slower than the page (parallax) ---------- */
+function initBannerParallax() {
+  const banner = document.querySelector(".banner");
+  const img = banner && banner.querySelector("img");
+  if (!img || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY;
+      if (y > banner.offsetHeight) return; // banner is out of view – skip work
+      img.style.transform = `translateY(${y * 0.35}px)`;
+    },
+    { passive: true }
+  );
 }
 
 /* ---------- Progress bar showing how far down the page you are ---------- */
