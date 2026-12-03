@@ -40,10 +40,7 @@ async function initGithubFeed() {
   const status = document.querySelector(".gh-status");
 
   try {
-    const repos = (await getJSON(
-      `https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=100`,
-      "gh-repos"
-    )).filter((r) => !r.fork);
+    const repos = await getRepos();
     if (!repos.length) throw new Error("No repositories");
 
     // Repository cards
@@ -69,6 +66,17 @@ async function initGithubFeed() {
       status.innerHTML = `Couldn't load GitHub right now – <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">visit my profile ↗</a>`;
     }
   }
+}
+
+// All public, non-forked repos, newest push first. The promise is shared,
+// so the cards and the timeline only ask GitHub once.
+let reposPromise = null;
+function getRepos() {
+  reposPromise ??= getJSON(
+    `https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=100`,
+    "gh-repos"
+  ).then((repos) => repos.filter((r) => !r.fork));
+  return reposPromise;
 }
 
 // Fetch JSON, cached for 10 minutes so we don't hit GitHub's rate limit (60 calls/hour)
@@ -117,48 +125,56 @@ function renderLanguageBar(languages) {
   wrap.hidden = false;
 }
 
-// Timeline of recent pushes from GitHub's public events
+// Timeline of the latest commits, read straight from the most recently
+// updated repos. (GitHub's events feed can lag up to 6 hours, lacks commit
+// messages and forgets everything older than 30 days – this doesn't.)
 async function initGithubEvents() {
   const list = document.querySelector("#gh-events");
   if (!list) return;
 
   try {
-    const events = await getJSON(
-      `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=100`,
-      "gh-events"
-    );
-    const pushes = events.filter((e) => e.type === "PushEvent").slice(0, 10);
-    if (!pushes.length) throw new Error("No pushes");
+    const repos = (await getRepos()).slice(0, 4);
 
-    list.innerHTML = pushes.map(eventItem).join("");
+    // Ask for the commits of all four repos at the same time
+    const perRepo = await Promise.all(
+      repos.map((repo) =>
+        getJSON(
+          `https://api.github.com/repos/${GITHUB_USER}/${repo.name}/commits?per_page=6`,
+          `gh-commits-${repo.name}`
+        )
+          .then((commits) => commits.map((c) => ({ ...c, repoName: repo.name })))
+          .catch(() => []) // an empty repo answers with an error – just skip it
+      )
+    );
+
+    const commits = perRepo
+      .flat()
+      .sort((a, b) => new Date(b.commit.author.date) - new Date(a.commit.author.date))
+      .slice(0, 10);
+    if (!commits.length) throw new Error("No commits");
+
+    list.innerHTML = commits.map(commitItem).join("");
   } catch (err) {
-    list.innerHTML = `<li class="gh-event-empty">No recent public activity to show right now.</li>`;
+    list.innerHTML = `<li class="gh-event-empty">Couldn't load recent commits right now – <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">see them on GitHub ↗</a></li>`;
   }
 }
 
-function eventItem(event) {
-  const repo = event.repo.name.split("/")[1];
-  const branch = (event.payload.ref || "").replace("refs/heads/", "");
-  const commits = event.payload.commits || [];
-  const count = event.payload.size || commits.length;
-  const url = `https://github.com/${event.repo.name}`;
-
-  const title = count
-    ? `Pushed ${count} ${count === 1 ? "commit" : "commits"} to <a href="${url}" target="_blank" rel="noopener">${escapeHtml(repo)}</a>`
-    : `Pushed to <a href="${url}" target="_blank" rel="noopener">${escapeHtml(repo)}</a>`;
-
-  const messages = commits
-    .slice(0, 3)
-    .map((c) => `<li><code>${c.sha.slice(0, 7)}</code> ${escapeHtml(c.message.split("\n")[0])}</li>`)
-    .join("");
+function commitItem(c) {
+  const [title, ...rest] = c.commit.message.split("\n");
+  const hasMore = rest.some((line) => line.trim() && !/^(Co-Authored-By|Claude-Session|Signed-off-by):/i.test(line.trim()));
+  const date = c.commit.author.date;
 
   return `
     <li class="gh-event">
       <div class="gh-event-top">
-        <span>${title}${branch ? ` <span class="branch">${escapeHtml(branch)}</span>` : ""}</span>
-        <time datetime="${event.created_at}">${timeAgo(event.created_at)}</time>
+        <a class="commit-title" href="${c.html_url}" target="_blank" rel="noopener">${escapeHtml(title)}${hasMore ? " …" : ""}</a>
+        <time datetime="${date}">${timeAgo(date)}</time>
       </div>
-      ${messages ? `<ul class="gh-commits">${messages}</ul>` : ""}
+      <div class="commit-meta">
+        <code>${c.sha.slice(0, 7)}</code>
+        <span>in</span>
+        <a href="https://github.com/${GITHUB_USER}/${c.repoName}" target="_blank" rel="noopener">${escapeHtml(c.repoName)}</a>
+      </div>
     </li>`;
 }
 

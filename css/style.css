@@ -1234,6 +1234,35 @@ section {
   margin-right: 0.4rem;
 }
 
+.gh-event-top a.commit-title {
+  color: var(--text);
+  font-weight: 600;
+  transition: color var(--transition);
+}
+
+.gh-event-top a.commit-title:hover {
+  color: var(--accent);
+}
+
+.commit-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.commit-meta code {
+  font-size: 0.8rem;
+  color: var(--accent-2);
+}
+
+.commit-meta a {
+  color: var(--accent);
+  font-weight: 500;
+}
+
 .gh-event-empty {
   color: var(--text-muted);
 }
