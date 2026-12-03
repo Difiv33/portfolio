@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="About Alexander – web development student looking for internships and junior roles.">
+  <title>About | Alexander Öberg</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="scroll-progress"></div>
+  <div class="cursor-glow"></div>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a href="index.html" class="logo">Alexander<span>.</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="about.html" class="active">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" aria-label="Toggle theme">☀</button>
+        <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1 class="reveal">About <span class="gradient-text">me</span></h1>
+        <p class="reveal reveal-delay-1">The person behind the code.</p>
+      </div>
+    </section>
+
+    <section style="padding-top: 0;">
+      <div class="container about-grid">
+        <div class="portrait reveal">
+          <img src="images/profile.jpg" alt="Portrait of Alexander Öberg">
+        </div>
+        <div class="about-text reveal reveal-delay-1">
+          <h2>Hi again! 👋</h2>
+          <p>
+            I'm Alexander Öberg, a web development student starting my journey in a
+            programme running from 2026 to 2029. I enjoy the moment when a design
+            on paper turns into something people can actually click, scroll and use.
+          </p>
+          <p>
+            Right now I'm focusing on the foundations: semantic HTML, modern CSS and
+            JavaScript. I care about clean code, good structure and websites that work
+            well on every screen size.
+          </p>
+          <p>
+            Outside of school I like gaming, tinkering with computer hardware and
+            working on my own side projects. My goal is to work as a developer after
+            my studies.
+          </p>
+          <a href="#contact" class="btn btn-primary">Contact me</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-alt">
+      <div class="container">
+        <div class="section-heading center reveal">
+          <span class="label">Skills</span>
+          <h2>What I work with</h2>
+        </div>
+        <div class="skill-bars">
+          <div class="reveal">
+            <div class="skill-bar-top"><span>HTML</span><span>Advanced</span></div>
+            <div class="skill-track"><div class="skill-fill" data-level="85"></div></div>
+          </div>
+          <div class="reveal">
+            <div class="skill-bar-top"><span>CSS</span><span>Advanced</span></div>
+            <div class="skill-track"><div class="skill-fill" data-level="80"></div></div>
+          </div>
+          <div class="reveal">
+            <div class="skill-bar-top"><span>JavaScript</span><span>Learning</span></div>
+            <div class="skill-track"><div class="skill-fill" data-level="45"></div></div>
+          </div>
+          <div class="reveal">
+            <div class="skill-bar-top"><span>Git &amp; GitHub</span><span>Intermediate</span></div>
+            <div class="skill-track"><div class="skill-fill" data-level="55"></div></div>
+          </div>
+          <div class="reveal">
+            <div class="skill-bar-top"><span>Responsive design</span><span>Advanced</span></div>
+            <div class="skill-track"><div class="skill-fill" data-level="75"></div></div>
+          </div>
+          <div class="reveal">
+            <div class="skill-bar-top"><span>Figma</span><span>Intermediate</span></div>
+            <div class="skill-track"><div class="skill-fill" data-level="50"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-heading center reveal">
+          <span class="label">Journey</span>
+          <h2>Education &amp; experience</h2>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item reveal">
+            <span class="timeline-date">2026 – 2029</span>
+            <h3>Web Development Programme</h3>
+            <p>Studying front-end and back-end development, starting with the course Web Technology 1 (Webbteknik 1).</p>
+          </div>
+          <div class="timeline-item reveal">
+            <span class="timeline-date">2026</span>
+            <h3>First websites</h3>
+            <p>Built my first responsive multi-page websites with HTML and CSS.</p>
+          </div>
+          <div class="timeline-item reveal">
+            <span class="timeline-date">Next</span>
+            <h3>Internship / junior developer</h3>
+            <p>Looking for a place to grow, learn from experienced developers and contribute to real projects.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-alt" id="contact">
+      <div class="container cta reveal">
+        <span class="label" style="color: var(--accent); font-weight: 600; letter-spacing: .15em; text-transform: uppercase; font-size: .85rem;">Contact</span>
+        <h2>Let's <span class="gradient-text">talk</span>.</h2>
+        <p>Have a question, an opportunity or just want to say hi? My inbox is always open.</p>
+        <div class="contact-links">
+          <button class="btn btn-primary copy-email" data-email="Alexander@kopmanholmen.se">Copy e-mail</button>
+          <a href="https://github.com/Difiv33" class="btn btn-outline" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/alexander-%C3%B6berg-678250199/" class="btn btn-outline" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span class="year"></span> Alexander Öberg. Built from scratch with HTML, CSS &amp; JavaScript.</p>
+      <ul class="footer-links">
+        <li><a href="https://github.com/Difiv33" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/alexander-%C3%B6berg-678250199/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="mailto:Alexander@kopmanholmen.se">E-mail</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <button class="back-to-top" aria-label="Back to top">↑</button>
+  <script src="js/main.js"></script>
+</body>
+</html>
