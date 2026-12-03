@@ -137,11 +137,33 @@
       <div class="container cta reveal">
         <span class="label" style="color: var(--accent); font-weight: 600; letter-spacing: .15em; text-transform: uppercase; font-size: .85rem;">Contact</span>
         <h2>Let's <span class="gradient-text">talk</span>.</h2>
-        <p>Have a question, an opportunity or just want to say hi? My inbox is always open.</p>
+        <p>Have a question, an opportunity or just want to say hi? Send me a message.</p>
+
+        <!-- Replace YOUR_FORM_ID with your Formspree ID. Until then the form opens the visitor's e-mail app. -->
+        <form class="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+          <div class="form-row">
+            <label>Name
+              <input type="text" name="name" required autocomplete="name" placeholder="Your name">
+            </label>
+            <label>E-mail
+              <input type="email" name="email" required autocomplete="email" placeholder="you@company.com">
+            </label>
+          </div>
+          <label>Message
+            <textarea name="message" rows="5" required placeholder="Hi Alexander, …"></textarea>
+          </label>
+          <!-- Hidden field that only spam bots fill in -->
+          <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn-primary" type="submit">Send message →</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="contact-alt">…or find me here:</p>
         <div class="contact-links">
-          <button class="btn btn-primary copy-email" data-email="Alexander@kopmanholmen.se">Copy e-mail</button>
+          <button class="btn btn-outline copy-email" data-email="Alexander@kopmanholmen.se">Copy e-mail</button>
           <a href="https://github.com/Difiv33" class="btn btn-outline" target="_blank" rel="noopener">GitHub ↗</a>
           <a href="https://www.linkedin.com/in/alexander-%C3%B6berg-678250199/" class="btn btn-outline" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="cv/Alexander-Oberg-CV.pdf" class="btn btn-outline cv-link" download>Download CV ↓</a>
         </div>
       </div>
     </section>
@@ -160,5 +182,6 @@
 
   <button class="back-to-top" aria-label="Back to top">↑</button>
   <script src="js/main.js"></script>
+  <script src="js/features.js"></script>
 </body>
 </html>

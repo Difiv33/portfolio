@@ -59,6 +59,8 @@
           <div class="hero-buttons reveal reveal-delay-3">
             <a href="projects.html" class="btn btn-primary">View my projects →</a>
             <a href="about.html" class="btn btn-outline">More about me</a>
+            <!-- Shows automatically once cv/Alexander-Oberg-CV.pdf exists -->
+            <a href="cv/Alexander-Oberg-CV.pdf" class="btn btn-outline cv-link" download>Download CV ↓</a>
           </div>
         </div>
       </div>
@@ -164,8 +166,27 @@
       </div>
     </section>
 
-    <!-- Call to action -->
+    <!-- Live from GitHub (filled in by features.js) -->
     <section>
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="label">Live from GitHub</span>
+          <h2>Latest activity</h2>
+        </div>
+        <p class="gh-status reveal">Loading the latest from GitHub…</p>
+        <div class="gh-grid" id="github-feed">
+          <div class="gh-card gh-skeleton"></div>
+          <div class="gh-card gh-skeleton"></div>
+          <div class="gh-card gh-skeleton"></div>
+        </div>
+        <div class="center-link reveal">
+          <a href="https://github.com/Difiv33" class="btn btn-outline" target="_blank" rel="noopener">View my GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call to action -->
+    <section class="section-alt">
       <div class="container cta reveal">
         <h2>Let's build something <span class="gradient-text">together</span>.</h2>
         <p>Looking for a motivated developer for an internship or junior role? I'd love to hear from you.</p>
@@ -187,5 +208,6 @@
 
   <button class="back-to-top" aria-label="Back to top">↑</button>
   <script src="js/main.js"></script>
+  <script src="js/features.js"></script>
 </body>
 </html>

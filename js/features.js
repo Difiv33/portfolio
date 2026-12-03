@@ -1,0 +1,458 @@
+/* =========================================================
+   Portfolio – extra features
+   1. GitHub feed           5. Text scramble on headings
+   2. Command palette       6. Magnetic buttons
+   3. Konami code + console 7. Contact form
+   4. CV button check
+   ========================================================= */
+
+// Root folder of the site, worked out from where this script lives.
+// Lets the same code build correct links from any page (also subfolders).
+const SITE_ROOT = new URL("..", document.currentScript.src).href;
+const GITHUB_USER = "Difiv33";
+const EMAIL = "Alexander@kopmanholmen.se";
+
+// Set to true once your CV is saved as cv/Alexander-Oberg-CV.pdf
+// – the "Download CV" buttons then appear automatically.
+const HAS_CV = false;
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canHover = window.matchMedia("(hover: hover)").matches;
+
+document.addEventListener("DOMContentLoaded", () => {
+  initGithubFeed();
+  initCommandPalette();
+  initKonami();
+  initConsoleMessage();
+  initCvLinks();
+  initScramble();
+  initMagneticButtons();
+  initContactForm();
+});
+
+/* ---------- 1. GitHub feed ---------- */
+async function initGithubFeed() {
+  const grid = document.querySelector("#github-feed");
+  if (!grid) return;
+  const status = document.querySelector(".gh-status");
+
+  try {
+    const repos = await getRepos();
+    const list = repos.filter((r) => !r.fork).slice(0, 6);
+    if (!list.length) throw new Error("No repositories");
+
+    grid.innerHTML = list.map(repoCard).join("");
+
+    if (status) {
+      status.textContent = `${GITHUB_USER} last pushed code ${timeAgo(list[0].pushed_at)}.`;
+    }
+  } catch (err) {
+    grid.innerHTML = "";
+    if (status) {
+      status.innerHTML = `Couldn't load GitHub right now – <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">visit my profile ↗</a>`;
+    }
+  }
+}
+
+// Fetch repos, cached for 10 minutes so we don't hit GitHub's rate limit
+async function getRepos() {
+  const key = "gh-repos";
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(key));
+    if (cached && Date.now() - cached.time < 10 * 60 * 1000) return cached.data;
+  } catch (e) {}
+
+  const res = await fetch(
+    `https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=12`
+  );
+  if (!res.ok) throw new Error("GitHub responded " + res.status);
+  const data = await res.json();
+
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), data }));
+  } catch (e) {}
+  return data;
+}
+
+const LANG_COLORS = {
+  JavaScript: "#f1e05a",
+  HTML: "#e34c26",
+  CSS: "#663399",
+  TypeScript: "#3178c6",
+  Python: "#3572A5",
+  "C#": "#178600",
+  Java: "#b07219",
+  PHP: "#4F5D95",
+};
+
+function repoCard(repo) {
+  const lang = repo.language
+    ? `<span class="lang-dot" style="--c:${LANG_COLORS[repo.language] || "var(--accent)"}">${escapeHtml(repo.language)}</span>`
+    : "";
+  const stars = repo.stargazers_count ? `<span>★ ${repo.stargazers_count}</span>` : "";
+  return `
+    <a class="gh-card reveal visible" href="${repo.html_url}" target="_blank" rel="noopener">
+      <div class="gh-top"><span>📁 Repository</span><span>Updated ${timeAgo(repo.pushed_at)}</span></div>
+      <h3>${escapeHtml(repo.name)}</h3>
+      <p>${repo.description ? escapeHtml(repo.description) : "No description yet."}</p>
+      <div class="gh-meta">${lang}${stars}</div>
+    </a>`;
+}
+
+function timeAgo(dateString) {
+  const seconds = (new Date(dateString) - Date.now()) / 1000;
+  const units = [
+    ["year", 31536000], ["month", 2592000], ["week", 604800],
+    ["day", 86400], ["hour", 3600], ["minute", 60],
+  ];
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+  }
+  return "just now";
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+/* ---------- 2. Command palette (Ctrl/Cmd + K) ---------- */
+function initCommandPalette() {
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+
+  const commands = [
+    { group: "Navigate", icon: "🏠", label: "Home", run: () => go("index.html") },
+    { group: "Navigate", icon: "🗂️", label: "Projects", run: () => go("projects.html") },
+    { group: "Navigate", icon: "👋", label: "About me", run: () => go("about.html") },
+    { group: "Navigate", icon: "✉️", label: "Contact", run: () => go("about.html#contact") },
+    { group: "Actions", icon: "🌓", label: "Toggle light / dark mode", run: () => document.querySelector(".theme-toggle")?.click() },
+    { group: "Actions", icon: "📋", label: "Copy e-mail address", run: copyEmail },
+    { group: "Actions", icon: "📄", label: "Download CV", run: () => go("cv/Alexander-Oberg-CV.pdf"), needsCv: true },
+    { group: "Actions", icon: "⬆️", label: "Back to top", run: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
+    { group: "Links", icon: "🐙", label: "GitHub profile", run: () => window.open(`https://github.com/${GITHUB_USER}`, "_blank") },
+    { group: "Links", icon: "💼", label: "LinkedIn", run: () => window.open("https://www.linkedin.com/in/alexander-%C3%B6berg-678250199/", "_blank") },
+    { group: "Fun", icon: "🎉", label: "Party mode", run: () => startParty() },
+  ];
+
+  // Build the palette markup once
+  const palette = document.createElement("div");
+  palette.className = "cmdk";
+  palette.hidden = true;
+  palette.setAttribute("role", "dialog");
+  palette.setAttribute("aria-modal", "true");
+  palette.setAttribute("aria-label", "Command palette");
+  palette.innerHTML = `
+    <div class="cmdk-backdrop"></div>
+    <div class="cmdk-panel">
+      <input class="cmdk-input" type="text" placeholder="Type a command or search…" aria-label="Search commands" autocomplete="off">
+      <ul class="cmdk-list" role="listbox"></ul>
+      <div class="cmdk-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> select</span><span><kbd>esc</kbd> close</span></div>
+    </div>`;
+  document.body.appendChild(palette);
+
+  const input = palette.querySelector(".cmdk-input");
+  const list = palette.querySelector(".cmdk-list");
+  let visible = [];
+  let selected = 0;
+  let lastFocus = null;
+
+  // Small trigger button in the menu bar
+  const actions = document.querySelector(".nav-actions");
+  if (actions) {
+    const trigger = document.createElement("button");
+    trigger.className = "cmdk-trigger";
+    trigger.setAttribute("aria-label", "Open command palette");
+    trigger.innerHTML = `<kbd>${isMac ? "⌘" : "Ctrl"}</kbd><kbd>K</kbd>`;
+    trigger.addEventListener("click", open);
+    actions.prepend(trigger);
+  }
+
+  function render() {
+    const query = input.value.trim().toLowerCase();
+    const cvAvailable = document.documentElement.dataset.cv === "yes";
+    visible = commands.filter(
+      (c) => (!c.needsCv || cvAvailable) && c.label.toLowerCase().includes(query)
+    );
+    selected = Math.min(selected, Math.max(visible.length - 1, 0));
+
+    if (!visible.length) {
+      list.innerHTML = `<li class="cmdk-empty">No results for "${escapeHtml(input.value)}"</li>`;
+      return;
+    }
+
+    let html = "";
+    let group = "";
+    visible.forEach((c, i) => {
+      if (c.group !== group) {
+        group = c.group;
+        html += `<li class="cmdk-group" role="presentation">${group}</li>`;
+      }
+      html += `<li class="cmdk-item${i === selected ? " selected" : ""}" role="option" data-index="${i}" aria-selected="${i === selected}"><span class="icon">${c.icon}</span>${c.label}</li>`;
+    });
+    list.innerHTML = html;
+    list.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
+  }
+
+  function open() {
+    lastFocus = document.activeElement;
+    palette.hidden = false;
+    input.value = "";
+    selected = 0;
+    render();
+    input.focus();
+  }
+
+  function close() {
+    palette.hidden = true;
+    lastFocus?.focus?.();
+  }
+
+  function runSelected(index = selected) {
+    const command = visible[index];
+    if (!command) return;
+    close();
+    command.run();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      palette.hidden ? open() : close();
+    }
+  });
+
+  input.addEventListener("input", () => {
+    selected = 0;
+    render();
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      selected = (selected + 1) % visible.length;
+      render();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      selected = (selected - 1 + visible.length) % visible.length;
+      render();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      runSelected();
+    } else if (e.key === "Escape") {
+      close();
+    }
+  });
+
+  list.addEventListener("click", (e) => {
+    const item = e.target.closest(".cmdk-item");
+    if (item) runSelected(Number(item.dataset.index));
+  });
+
+  list.addEventListener("mousemove", (e) => {
+    const item = e.target.closest(".cmdk-item");
+    if (item && Number(item.dataset.index) !== selected) {
+      selected = Number(item.dataset.index);
+      render();
+    }
+  });
+
+  palette.querySelector(".cmdk-backdrop").addEventListener("click", close);
+}
+
+function go(path) {
+  window.location.href = SITE_ROOT + path;
+}
+
+async function copyEmail() {
+  try {
+    await navigator.clipboard.writeText(EMAIL);
+    showToast("E-mail copied to clipboard ✓");
+  } catch (e) {
+    window.location.href = "mailto:" + EMAIL;
+  }
+}
+
+/* ---------- 3. Konami code + console greeting ---------- */
+function initKonami() {
+  const code = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  let position = 0;
+
+  document.addEventListener("keydown", (e) => {
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    position = key === code[position] ? position + 1 : key === code[0] ? 1 : 0;
+    if (position === code.length) {
+      position = 0;
+      startParty();
+      showToast("🎮 Konami code unlocked – nice!");
+    }
+  });
+}
+
+function startParty() {
+  document.body.classList.add("party");
+  clearTimeout(startParty.timer);
+  startParty.timer = setTimeout(() => document.body.classList.remove("party"), 8000);
+  if (!reducedMotion) confetti();
+}
+
+function confetti() {
+  const canvas = document.createElement("canvas");
+  canvas.className = "confetti-canvas";
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ["#7c9cff", "#5ce1c6", "#ffc371", "#ff5f6d", "#c77dff"];
+  const pieces = Array.from({ length: 160 }, () => ({
+    x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+    y: canvas.height * 0.35,
+    vx: (Math.random() - 0.5) * 16,
+    vy: Math.random() * -14 - 4,
+    size: Math.random() * 7 + 4,
+    rotation: Math.random() * 360,
+    spin: (Math.random() - 0.5) * 12,
+    color: colors[Math.floor(Math.random() * colors.length)],
+  }));
+
+  const start = performance.now();
+  function frame(now) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach((p) => {
+      p.vy += 0.35; // gravity
+      p.vx *= 0.99; // air resistance
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.spin;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rotation * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      ctx.restore();
+    });
+    if (now - start < 4000) requestAnimationFrame(frame);
+    else canvas.remove();
+  }
+  requestAnimationFrame(frame);
+}
+
+function initConsoleMessage() {
+  console.log(
+    "%c👋 Hi fellow developer!",
+    "font-size:20px;font-weight:bold;color:#7c9cff"
+  );
+  console.log(
+    `%cCurious how this site works? The code is on GitHub: https://github.com/${GITHUB_USER}\nLooking for a motivated junior developer? → ${EMAIL}\n\nPsst… try Ctrl + K, or the Konami code ↑↑↓↓←→←→BA`,
+    "font-size:13px;color:#9aa3b5;line-height:1.6"
+  );
+}
+
+/* ---------- 4. Show CV buttons only when HAS_CV is true ---------- */
+// The buttons are hidden in CSS until HAS_CV (top of this file) is true
+function initCvLinks() {
+  if (HAS_CV) document.documentElement.dataset.cv = "yes";
+}
+
+/* ---------- 5. Headings "decode" when they scroll into view ---------- */
+function initScramble() {
+  if (reducedMotion) return;
+  const headings = document.querySelectorAll(".section-heading h2, .page-header h1, .cta h2, .error-code");
+  if (!headings.length) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        scramble(entry.target);
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.6 }
+  );
+  headings.forEach((h) => observer.observe(h));
+}
+
+function scramble(element, duration = 900) {
+  const chars = "!<>-_\\/[]{}—=+*^?#01";
+  // Work on text nodes only, so <span class="gradient-text"> etc. stay intact
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push({ node: walker.currentNode, text: walker.currentNode.textContent });
+
+  const start = performance.now();
+  function frame(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    nodes.forEach(({ node, text }) => {
+      const revealed = Math.floor(text.length * progress);
+      node.textContent = [...text]
+        .map((ch, i) => (i < revealed || ch === " " ? ch : chars[Math.floor(Math.random() * chars.length)]))
+        .join("");
+    });
+    if (progress < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 6. Buttons are pulled slightly towards the cursor ---------- */
+function initMagneticButtons() {
+  if (reducedMotion || !canHover) return;
+
+  document.querySelectorAll(".btn").forEach((btn) => {
+    btn.classList.add("magnetic");
+    btn.addEventListener("mousemove", (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      btn.style.transform = `translate(${x * 0.25}px, ${y * 0.35}px)`;
+    });
+    btn.addEventListener("mouseleave", () => {
+      btn.style.transform = "";
+    });
+  });
+}
+
+/* ---------- 7. Contact form (Formspree) ---------- */
+function initContactForm() {
+  const form = document.querySelector(".contact-form");
+  if (!form) return;
+  const status = form.querySelector(".form-status");
+  const button = form.querySelector("button[type=submit]");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+
+    // Until a real Formspree ID is added, open the visitor's e-mail app instead
+    if (form.action.includes("YOUR_FORM_ID")) {
+      const subject = encodeURIComponent(`Message from ${data.get("name")} via alexanderoberg.se`);
+      const body = encodeURIComponent(`${data.get("message")}\n\n— ${data.get("name")} (${data.get("email")})`);
+      window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+      return;
+    }
+
+    button.disabled = true;
+    status.className = "form-status";
+    status.textContent = "Sending…";
+
+    try {
+      const res = await fetch(form.action, {
+        method: "POST",
+        body: data,
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error();
+      form.reset();
+      status.classList.add("success");
+      status.textContent = "Thanks! Your message has been sent – I'll get back to you soon.";
+      if (!reducedMotion) confetti();
+    } catch (err) {
+      status.classList.add("error");
+      status.textContent = `Something went wrong. Please e-mail me directly at ${EMAIL}.`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+}

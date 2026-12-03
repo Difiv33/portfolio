@@ -1048,3 +1048,471 @@ section {
     text-align: center;
   }
 }
+
+/* =========================================================
+   11. Extra features (features.js)
+   ========================================================= */
+
+/* ---------- GitHub feed ---------- */
+.gh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.gh-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: transform var(--transition), border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.gh-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.gh-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.8rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.gh-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.4rem;
+  word-break: break-word;
+}
+
+.gh-card p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  flex: 1;
+  margin-bottom: 1rem;
+}
+
+.gh-meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.lang-dot::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  background: var(--c, var(--accent));
+  vertical-align: -1px;
+}
+
+.gh-skeleton {
+  min-height: 170px;
+  background: linear-gradient(90deg, var(--surface) 25%, var(--bg-alt) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+.gh-status {
+  color: var(--text-muted);
+  margin-top: -2rem;
+  margin-bottom: 2.5rem;
+  font-size: 0.95rem;
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+/* ---------- Command palette (Ctrl + K) ---------- */
+.cmdk-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 42px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.cmdk-trigger:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+kbd {
+  font-family: inherit;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+}
+
+.cmdk {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: start center;
+  padding-top: 14vh;
+}
+
+.cmdk[hidden] {
+  display: none;
+}
+
+.cmdk-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 7, 12, 0.6);
+  backdrop-filter: blur(4px);
+  animation: fade-in 0.2s ease;
+}
+
+.cmdk-panel {
+  position: relative;
+  width: min(92%, 560px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  animation: pop-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cmdk-input {
+  width: 100%;
+  padding: 1.1rem 1.3rem;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.05rem;
+  outline: none;
+}
+
+.cmdk-list {
+  list-style: none;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.cmdk-group {
+  padding: 0.6rem 0.8rem 0.3rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cmdk-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.cmdk-item .icon {
+  width: 1.4rem;
+  text-align: center;
+}
+
+.cmdk-item.selected {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.cmdk-empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.cmdk-footer {
+  display: flex;
+  gap: 1rem;
+  padding: 0.7rem 1.2rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-12px) scale(0.97); }
+}
+
+/* ---------- Party mode (Konami code) ---------- */
+.party .gradient-text,
+.party .logo span {
+  background: linear-gradient(90deg, #ff5f6d, #ffc371, #5ce1c6, #7c9cff, #c77dff, #ff5f6d);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbow 2s linear infinite;
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 600;
+}
+
+@keyframes rainbow {
+  to { background-position: 300% 0; }
+}
+
+/* ---------- 404 page ---------- */
+.error-page {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 4rem 0 6rem;
+}
+
+.error-code {
+  font-family: var(--font-heading);
+  font-size: clamp(6rem, 18vw, 11rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.error-page h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  margin: 1rem 0;
+}
+
+.error-page p {
+  color: var(--text-muted);
+  max-width: 480px;
+  margin: 0 auto 2rem;
+}
+
+.error-page .hero-buttons {
+  justify-content: center;
+}
+
+/* ---------- Case study pages ---------- */
+.back-link {
+  display: inline-block;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  transition: color var(--transition);
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+.case-hero {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  aspect-ratio: 16 / 9;
+  margin-bottom: 3rem;
+}
+
+.case-hero img,
+.case-hero .project-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: auto;
+}
+
+.case-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem;
+  padding: 1.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin-bottom: 4rem;
+}
+
+.case-meta h4 {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+
+.case-meta p,
+.case-meta a {
+  color: var(--text);
+}
+
+.case-meta a:hover {
+  color: var(--accent);
+}
+
+.case-body {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.case-body section {
+  padding: 0 0 3rem;
+}
+
+.case-body h2 {
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+}
+
+.case-body p,
+.case-body li {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  margin-bottom: 1rem;
+}
+
+.case-body ul {
+  padding-left: 1.3rem;
+}
+
+.case-next {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 2rem;
+}
+
+.read-more {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ---------- Contact form ---------- */
+.contact-form {
+  max-width: 640px;
+  margin: 0 auto 2.5rem;
+  text-align: left;
+  display: grid;
+  gap: 1.2rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+
+.contact-form label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.contact-form textarea {
+  resize: vertical;
+  min-height: 140px;
+}
+
+.contact-form .btn {
+  justify-self: start;
+}
+
+.contact-form .btn[disabled] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.hp {
+  position: absolute;
+  left: -9999px;
+}
+
+.form-status {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  min-height: 1.4em;
+}
+
+.form-status.success { color: var(--accent-2); }
+.form-status.error { color: #ff6b6b; }
+
+.contact-alt {
+  color: var(--text-muted);
+  margin-bottom: 1.2rem !important;
+}
+
+/* ---------- CV buttons: hidden until features.js finds the PDF ---------- */
+.cv-link {
+  display: none !important;
+}
+
+[data-cv="yes"] .cv-link {
+  display: inline-flex !important;
+}
+
+/* ---------- Magnetic buttons ---------- */
+.btn.magnetic {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow var(--transition), background var(--transition), border-color var(--transition);
+}
+
+@media (max-width: 860px) {
+  .cmdk-trigger {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
