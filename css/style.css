@@ -600,6 +600,7 @@ section {
 .thumb-4 { background: linear-gradient(135deg, #2b3a67, #5c80bc); }
 .thumb-5 { background: linear-gradient(135deg, #e0457b, #ff8fa3); }
 .thumb-6 { background: linear-gradient(135deg, #3a3f4b, #6b7385); }
+.thumb-7 { background: linear-gradient(135deg, #0e7490, #22d3ee); }
 
 .project-body {
   padding: 1.6rem;
