@@ -55,7 +55,7 @@ async function initGithubFeed() {
   } catch (err) {
     if (grid) grid.innerHTML = "";
     if (status) {
-      status.innerHTML = `Couldn't load GitHub right now. <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">visit my profile ↗</a>`;
+      status.innerHTML = `Couldn't load GitHub right now. <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">Visit my profile ↗</a>`;
     }
   }
 }
@@ -147,7 +147,7 @@ async function initGithubEvents() {
 
     list.innerHTML = commits.map(commitItem).join("");
   } catch (err) {
-    list.innerHTML = `<li class="gh-event-empty">Couldn't load recent commits right now. <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">see them on GitHub ↗</a></li>`;
+    list.innerHTML = `<li class="gh-event-empty">Couldn't load recent commits right now. <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">See them on GitHub ↗</a></li>`;
   }
 }
 
