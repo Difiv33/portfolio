@@ -51,6 +51,7 @@ async function initGithubFeed() {
       setStat("languages", Object.keys(languages).length);
       setStat("last-push", shortTimeAgo(repos[0].pushed_at));
       renderLanguageBar(languages);
+      showTotalCommits(repos);
     }
   } catch (err) {
     if (grid) grid.innerHTML = "";
@@ -86,6 +87,54 @@ async function getJSON(url, key) {
     sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), data }));
   } catch (e) {}
   return data;
+}
+
+// Adds up the commits in every repo and counts the number up on screen
+async function showTotalCommits(repos) {
+  const el = document.querySelector('[data-stat="commits"]');
+  if (!el) return;
+  try {
+    const counts = await Promise.all(repos.map(countCommits));
+    countUp(el, counts.reduce((sum, n) => sum + n, 0));
+  } catch (err) {
+    el.textContent = "–";
+  }
+}
+
+// GitHub has no "total" field, so ask for one commit per page and read
+// the number of the last page from the Link header. That number is the count.
+async function countCommits(repo) {
+  const key = `gh-count-${repo.name}`;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(key));
+    if (cached && Date.now() - cached.time < 10 * 60 * 1000) return cached.count;
+  } catch (e) {}
+
+  const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${repo.name}/commits?per_page=1`);
+  if (res.status === 409) return 0; // empty repository
+  if (!res.ok) throw new Error("GitHub responded " + res.status);
+
+  const last = (res.headers.get("Link") || "").match(/[?&]page=(\d+)>; rel="last"/);
+  const count = last ? Number(last[1]) : (await res.json()).length;
+
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), count }));
+  } catch (e) {}
+  return count;
+}
+
+function countUp(el, end, duration = 1400) {
+  if (reducedMotion) {
+    el.textContent = end;
+    return;
+  }
+  const start = performance.now();
+  function frame(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    el.textContent = Math.round(end * (1 - Math.pow(1 - progress, 3)));
+    if (progress < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 }
 
 function setStat(name, value) {
