@@ -1670,6 +1670,11 @@ kbd {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
+.contact-form [aria-invalid] {
+  border-color: #ff6b6b;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+}
+
 .contact-form textarea {
   resize: vertical;
   min-height: 140px;

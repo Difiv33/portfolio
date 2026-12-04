@@ -71,9 +71,9 @@
           </div>
         </aside>
 
-        <!-- Right: the form.
-             Replace YOUR_FORM_ID with your Formspree ID. Until then the form opens the visitor's e-mail app. -->
-        <form class="contact-form reveal reveal-delay-1" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+        <!-- Right: the form. Sent to Formspree with JavaScript (see initContactForm in js/features.js).
+             Without JavaScript it still works as a normal HTML form. -->
+        <form class="contact-form reveal reveal-delay-1" action="https://formspree.io/f/mdeznwpr" method="POST" novalidate>
           <div class="form-row">
             <label>Name
               <input type="text" name="name" required autocomplete="name" placeholder="Your name">
@@ -85,7 +85,8 @@
           <label>Message
             <textarea name="message" rows="7" required placeholder="Hi Alexander, …"></textarea>
           </label>
-          <!-- Hidden field that only spam bots fill in -->
+          <!-- Formspree special fields: subject line of the e-mail you receive, and a spam trap only bots fill in -->
+          <input type="hidden" name="_subject" value="New message from alexanderoberg.se">
           <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn btn-primary" type="submit">Send message →</button>
           <p class="form-status" role="status" aria-live="polite"></p>

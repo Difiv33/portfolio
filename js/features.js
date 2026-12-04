@@ -572,45 +572,74 @@ function initMagneticButtons() {
   });
 }
 
-/* ---------- 7. Contact form (Formspree) ---------- */
+/* ---------- 7. Contact form (Formspree, sent with fetch) ---------- */
 function initContactForm() {
   const form = document.querySelector(".contact-form");
   if (!form) return;
   const status = form.querySelector(".form-status");
   const button = form.querySelector("button[type=submit]");
+  const fields = form.querySelectorAll("input[name]:not([type=hidden]):not(.hp), textarea[name]");
+
+  // Clear a field's error as soon as the visitor fixes it
+  fields.forEach((field) =>
+    field.addEventListener("input", () => field.removeAttribute("aria-invalid"))
+  );
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const data = new FormData(form);
 
-    // Until a real Formspree ID is added, open the visitor's e-mail app instead
-    if (form.action.includes("YOUR_FORM_ID")) {
-      const subject = encodeURIComponent(`Message from ${data.get("name")} via alexanderoberg.se`);
-      const body = encodeURIComponent(`${data.get("message")}\n\n— ${data.get("name")} (${data.get("email")})`);
-      window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+    // 1. Check the fields in the browser first
+    const invalid = [...fields].filter((field) => !field.checkValidity());
+    fields.forEach((field) => field.toggleAttribute("aria-invalid", invalid.includes(field)));
+    if (invalid.length) {
+      setStatus("error", invalid.length === 1 && invalid[0].type === "email" && invalid[0].value
+        ? "Please enter a valid e-mail address."
+        : "Please fill in all fields.");
+      invalid[0].focus();
       return;
     }
 
+    // 2. Send to Formspree
     button.disabled = true;
-    status.className = "form-status";
-    status.textContent = "Sending…";
+    button.dataset.label ??= button.textContent;
+    button.textContent = "Sending…";
+    setStatus("", "");
 
     try {
       const res = await fetch(form.action, {
         method: "POST",
-        body: data,
+        body: new FormData(form),
         headers: { Accept: "application/json" },
       });
-      if (!res.ok) throw new Error();
-      form.reset();
-      status.classList.add("success");
-      status.textContent = "Thanks! Your message has been sent – I'll get back to you soon.";
-      if (!reducedMotion) confetti();
+
+      if (res.ok) {
+        form.reset();
+        setStatus("success", "Thanks! Your message has been sent – I'll get back to you soon.");
+        if (!reducedMotion) confetti();
+        return;
+      }
+
+      // Formspree explains what went wrong, e.g. { errors: [{ field: "email", message: "..." }] }
+      const result = await res.json().catch(() => ({}));
+      const errors = result.errors || [];
+      errors.forEach((err) => form.querySelector(`[name="${err.field}"]`)?.setAttribute("aria-invalid", ""));
+      const message = errors.map((err) => (err.field ? `${capitalize(err.field)} ${err.message}` : err.message)).join(" ");
+      setStatus("error", message || `Something went wrong. Please e-mail me directly at ${EMAIL}.`);
     } catch (err) {
-      status.classList.add("error");
-      status.textContent = `Something went wrong. Please e-mail me directly at ${EMAIL}.`;
+      // Network problem (offline, blocked etc.)
+      setStatus("error", `Couldn't send the message. Please e-mail me directly at ${EMAIL}.`);
     } finally {
       button.disabled = false;
+      button.textContent = button.dataset.label;
     }
   });
+
+  function setStatus(type, text) {
+    status.className = "form-status" + (type ? " " + type : "");
+    status.textContent = text;
+  }
+}
+
+function capitalize(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
