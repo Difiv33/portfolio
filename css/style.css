@@ -1,13 +1,4 @@
-/* =========================================================
-   Portfolio – main stylesheet
-   Structure:
-   1. Variables & themes   2. Base   3. Layout & navigation
-   4. Hero                 5. Sections & cards
-   6. Projects page        7. About page   8. Footer
-   9. Animations           10. Responsive
-   ========================================================= */
-
-/* ---------- 1. Variables & themes ---------- */
+/* Variables & themes */
 :root {
   --bg: #0d0f14;
   --bg-alt: #141821;
@@ -38,7 +29,7 @@
   --shadow: 0 10px 30px rgba(20, 30, 60, 0.08);
 }
 
-/* ---------- 2. Base ---------- */
+/* Base */
 *,
 *::before,
 *::after {
@@ -148,7 +139,7 @@ img {
   transition: opacity var(--transition);
 }
 
-/* ---------- 3. Layout & navigation ---------- */
+/* Layout & navigation */
 /* Banner above the menu */
 .banner {
   position: relative;
@@ -301,7 +292,7 @@ main {
   z-index: 1;
 }
 
-/* ---------- 4. Hero ---------- */
+/* Hero */
 .hero {
   min-height: 80vh;
   display: flex;
@@ -454,7 +445,7 @@ main {
   font-size: 1.1rem;
 }
 
-/* ---------- 5. Sections & cards ---------- */
+/* Sections & cards */
 section {
   padding: 6rem 0;
 }
@@ -693,7 +684,7 @@ section {
   margin-top: 3rem;
 }
 
-/* ---------- 6. Projects page ---------- */
+/* Projects page */
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -725,7 +716,7 @@ section {
   border-color: transparent;
 }
 
-/* ---------- 7. About page ---------- */
+/* About page */
 .about-grid {
   display: grid;
   grid-template-columns: 1fr 1.4fr;
@@ -733,25 +724,32 @@ section {
   align-items: center;
 }
 
+/* Profile photo: thin border, soft shadow and a subtle glow in the site colours */
 .portrait {
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius);
-  background: var(--gradient);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-heading);
-  font-size: 5rem;
-  font-weight: 700;
-  color: #0d0f14;
   position: relative;
+  aspect-ratio: 4 / 5;
+  max-width: 400px;
+  width: 100%;
+  justify-self: center;
+  border-radius: 20px;
+  padding: 6px; /* thin "matte" around the photo */
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 24px 60px -20px rgba(0, 0, 0, 0.55);
+  isolation: isolate;
 }
 
+/* Soft coloured glow behind the photo */
 .portrait::before {
   content: "";
   position: absolute;
-  inset: 1rem -1rem -1rem 1rem;
-  border: 2px solid var(--accent);
-  border-radius: var(--radius);
+  inset: 12% -6% -6% 12%;
+  background: var(--gradient);
+  filter: blur(50px);
+  opacity: 0.25;
+  border-radius: 50%;
   z-index: -1;
 }
 
@@ -760,7 +758,13 @@ section {
   height: 100%;
   object-fit: cover;
   object-position: center 30%;
-  border-radius: var(--radius);
+  border-radius: 15px;
+}
+
+[data-theme="light"] .portrait {
+  box-shadow:
+    0 1px 2px rgba(20, 30, 60, 0.06),
+    0 24px 50px -20px rgba(20, 30, 60, 0.25);
 }
 
 .about-text p {
@@ -879,7 +883,7 @@ section {
   transform: translate(-50%, 0);
 }
 
-/* ---------- 8. Footer ---------- */
+/* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
   padding: 2.5rem 0;
@@ -932,7 +936,7 @@ section {
   transform: translateY(0);
 }
 
-/* ---------- 9. Animations ---------- */
+/* Animations */
 /* Elements with .reveal fade in when scrolled into view (see main.js) */
 .reveal {
   opacity: 0;
@@ -985,7 +989,7 @@ section {
   html { scroll-behavior: auto; }
 }
 
-/* ---------- 10. Responsive ---------- */
+/* Responsive */
 @media (max-width: 860px) {
   .menu-toggle {
     display: grid;
@@ -1026,7 +1030,6 @@ section {
 
   .portrait {
     max-width: 320px;
-    margin: 0 auto;
   }
 
   .cursor-glow {
@@ -1049,11 +1052,8 @@ section {
   }
 }
 
-/* =========================================================
-   11. Extra features (features.js)
-   ========================================================= */
-
-/* ---------- GitHub feed ---------- */
+/* Extra features */
+/* GitHub feed */
 .gh-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1135,7 +1135,7 @@ section {
   to { background-position: -200% 0; }
 }
 
-/* ---------- Activity page: language bar + push timeline ---------- */
+/* Activity page: language bar + push timeline */
 #gh-stats {
   margin-bottom: 2.5rem;
 }
@@ -1278,7 +1278,7 @@ section {
   color: var(--text-muted);
 }
 
-/* ---------- Command palette (Ctrl + K) ---------- */
+/* Command palette (Ctrl + K) */
 .cmdk-trigger {
   display: inline-flex;
   align-items: center;
@@ -1410,7 +1410,7 @@ kbd {
   from { opacity: 0; transform: translateY(-12px) scale(0.97); }
 }
 
-/* ---------- Party mode (Konami code) ---------- */
+/* Party mode (Konami code) */
 .party .gradient-text,
 .party .logo span {
   background: linear-gradient(90deg, #ff5f6d, #ffc371, #5ce1c6, #7c9cff, #c77dff, #ff5f6d);
@@ -1432,7 +1432,7 @@ kbd {
   to { background-position: 300% 0; }
 }
 
-/* ---------- 404 page ---------- */
+/* 404 page */
 .error-page {
   min-height: 60vh;
   display: grid;
@@ -1464,7 +1464,7 @@ kbd {
   justify-content: center;
 }
 
-/* ---------- Case study pages ---------- */
+/* Case study pages */
 .back-link {
   display: inline-block;
   color: var(--text-muted);
@@ -1559,7 +1559,7 @@ kbd {
   color: var(--accent);
 }
 
-/* ---------- Contact page layout ---------- */
+/* Contact page layout */
 .contact-layout {
   display: grid;
   grid-template-columns: 1fr 1.6fr;
@@ -1629,7 +1629,7 @@ kbd {
   }
 }
 
-/* ---------- Contact form ---------- */
+/* Contact form */
 .contact-form {
   max-width: 640px;
   margin: 0 auto 2.5rem;
@@ -1708,7 +1708,7 @@ kbd {
   margin-bottom: 1.2rem !important;
 }
 
-/* ---------- CV buttons: hidden until features.js finds the PDF ---------- */
+/* CV buttons: hidden until features.js finds the PDF */
 .cv-link {
   display: none !important;
 }
@@ -1717,7 +1717,7 @@ kbd {
   display: inline-flex !important;
 }
 
-/* ---------- Magnetic buttons ---------- */
+/* Magnetic buttons */
 .btn.magnetic {
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow var(--transition), background var(--transition), border-color var(--transition);

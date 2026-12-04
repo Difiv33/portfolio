@@ -1,10 +1,3 @@
-/* =========================================================
-   Portfolio – main script
-   Each feature is its own small function, and every function
-   checks that its elements exist, so the same file works on
-   every page.
-   ========================================================= */
-
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   initMobileMenu();
@@ -23,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setYear();
 });
 
-/* ---------- Light / dark theme (saved in localStorage) ---------- */
+// Light / dark theme (saved in localStorage)
 function initTheme() {
   const toggle = document.querySelector(".theme-toggle");
   const root = document.documentElement;
@@ -58,7 +51,7 @@ function initTheme() {
   }
 }
 
-/* ---------- Mobile menu ---------- */
+// Mobile menu
 function initMobileMenu() {
   const button = document.querySelector(".menu-toggle");
   const links = document.querySelector(".nav-links");
@@ -80,7 +73,7 @@ function initMobileMenu() {
   );
 }
 
-/* ---------- Header gets a background after scrolling ---------- */
+// Header gets a background after scrolling
 function initHeaderOnScroll() {
   const header = document.querySelector(".site-header");
   if (!header) return;
@@ -95,7 +88,7 @@ function initHeaderOnScroll() {
   window.addEventListener("scroll", update, { passive: true });
 }
 
-/* ---------- Banner image moves slower than the page (parallax) ---------- */
+// Banner image moves slower than the page (parallax)
 function initBannerParallax() {
   const banner = document.querySelector(".banner");
   const img = banner && banner.querySelector("img");
@@ -112,7 +105,7 @@ function initBannerParallax() {
   );
 }
 
-/* ---------- Progress bar showing how far down the page you are ---------- */
+// Progress bar showing how far down the page you are
 function initScrollProgress() {
   const bar = document.querySelector(".scroll-progress");
   if (!bar) return;
@@ -128,7 +121,7 @@ function initScrollProgress() {
   );
 }
 
-/* ---------- Back to top button ---------- */
+// Back to top button
 function initBackToTop() {
   const button = document.querySelector(".back-to-top");
   if (!button) return;
@@ -141,7 +134,7 @@ function initBackToTop() {
   button.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 }
 
-/* ---------- Fade elements in when they scroll into view ---------- */
+// Fade elements in when they scroll into view
 function initReveal() {
   const elements = document.querySelectorAll(".reveal");
   if (!elements.length) return;
@@ -161,7 +154,7 @@ function initReveal() {
   elements.forEach((el) => observer.observe(el));
 }
 
-/* ---------- Typing effect in the hero ---------- */
+// Typing effect in the hero
 function initTypingEffect() {
   const target = document.querySelector(".typed");
   if (!target) return;
@@ -197,7 +190,7 @@ function initTypingEffect() {
   tick();
 }
 
-/* ---------- Numbers that count up when visible ---------- */
+// Numbers that count up when visible
 function initCounters() {
   const counters = document.querySelectorAll("[data-count]");
   if (!counters.length) return;
@@ -231,7 +224,7 @@ function initCounters() {
   }
 }
 
-/* ---------- Skill bars fill up when visible ---------- */
+// Skill bars fill up when visible
 function initSkillBars() {
   const bars = document.querySelectorAll(".skill-fill");
   if (!bars.length) return;
@@ -250,7 +243,7 @@ function initSkillBars() {
   bars.forEach((bar) => observer.observe(bar));
 }
 
-/* ---------- Filter projects by category ---------- */
+// Filter projects by category
 function initProjectFilter() {
   const buttons = document.querySelectorAll(".filter-btn");
   const cards = document.querySelectorAll(".project-card[data-category]");
@@ -279,7 +272,7 @@ function initProjectFilter() {
   });
 }
 
-/* ---------- Subtle 3D tilt on project cards (desktop only) ---------- */
+// Subtle 3D tilt on project cards (desktop only)
 function initTiltCards() {
   if (!window.matchMedia("(hover: hover)").matches) return;
   const cards = document.querySelectorAll(".project-card");
@@ -298,7 +291,7 @@ function initTiltCards() {
   });
 }
 
-/* ---------- Soft glow following the mouse ---------- */
+// Soft glow following the mouse
 function initCursorGlow() {
   const glow = document.querySelector(".cursor-glow");
   if (!glow || !window.matchMedia("(hover: hover)").matches) return;
@@ -321,7 +314,7 @@ function initCursorGlow() {
   animate();
 }
 
-/* ---------- Copy e-mail address to clipboard ---------- */
+// Copy e-mail address to clipboard
 function initCopyEmail() {
   const button = document.querySelector(".copy-email");
   if (!button) return;
@@ -330,7 +323,7 @@ function initCopyEmail() {
     const email = button.dataset.email;
     try {
       await navigator.clipboard.writeText(email);
-      showToast("E-mail copied to clipboard ✓");
+      showToast("E-mail address copied");
     } catch (e) {
       window.location.href = "mailto:" + email;
     }
@@ -351,7 +344,7 @@ function showToast(message) {
   toast.timer = setTimeout(() => toast.classList.remove("show"), 2500);
 }
 
-/* ---------- Current year in the footer ---------- */
+// Current year in the footer
 function setYear() {
   const el = document.querySelector(".year");
   if (el) el.textContent = new Date().getFullYear();

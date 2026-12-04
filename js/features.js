@@ -1,19 +1,10 @@
-/* =========================================================
-   Portfolio – extra features
-   1. GitHub activity       5. Text scramble on headings
-   2. Command palette       6. Magnetic buttons
-   3. Konami code + console 7. Contact form
-   4. CV button check
-   ========================================================= */
-
 // Root folder of the site, worked out from where this script lives.
 // Lets the same code build correct links from any page (also subfolders).
 const SITE_ROOT = new URL("..", document.currentScript.src).href;
 const GITHUB_USER = "Difiv33";
 const EMAIL = "Alexander@kopmanholmen.se";
 
-// Set to true once your CV is saved as cv/Alexander-Oberg-CV.pdf
-// – the "Download CV" buttons then appear automatically.
+// Set to true when cv/Alexander-Oberg-CV.pdf exists, to show the CV buttons
 const HAS_CV = false;
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -30,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initContactForm();
 });
 
-/* ---------- 1. GitHub (used on activity.html) ---------- */
+// GitHub (used on activity.html)
 async function initGithubFeed() {
   initGithubEvents(); // these two run in parallel with the repos below
   initGithubPushes();
@@ -64,7 +55,7 @@ async function initGithubFeed() {
   } catch (err) {
     if (grid) grid.innerHTML = "";
     if (status) {
-      status.innerHTML = `Couldn't load GitHub right now – <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">visit my profile ↗</a>`;
+      status.innerHTML = `Couldn't load GitHub right now. <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">visit my profile ↗</a>`;
     }
   }
 }
@@ -156,13 +147,14 @@ async function initGithubEvents() {
 
     list.innerHTML = commits.map(commitItem).join("");
   } catch (err) {
-    list.innerHTML = `<li class="gh-event-empty">Couldn't load recent commits right now – <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">see them on GitHub ↗</a></li>`;
+    list.innerHTML = `<li class="gh-event-empty">Couldn't load recent commits right now. <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">see them on GitHub ↗</a></li>`;
   }
 }
 
 function commitItem(c) {
   const [title, ...rest] = c.commit.message.split("\n");
-  const hasMore = rest.some((line) => line.trim() && !/^(Co-Authored-By|Claude-Session|Signed-off-by):/i.test(line.trim()));
+  // Ignore "Key: value" trailer lines at the end of a commit message
+  const hasMore = rest.some((line) => line.trim() && !/^[\w-]+: /.test(line.trim()));
   const date = c.commit.author.date;
 
   return `
@@ -249,7 +241,7 @@ function repoCard(repo) {
   const stars = repo.stargazers_count ? `<span>★ ${repo.stargazers_count}</span>` : "";
   return `
     <a class="gh-card reveal visible" href="${repo.html_url}" target="_blank" rel="noopener">
-      <div class="gh-top"><span>📁 Repository</span><span>Updated ${timeAgo(repo.pushed_at)}</span></div>
+      <div class="gh-top"><span>Repository</span><span>Updated ${timeAgo(repo.pushed_at)}</span></div>
       <h3>${escapeHtml(repo.name)}</h3>
       <p>${repo.description ? escapeHtml(repo.description) : "No description yet."}</p>
       <div class="gh-meta">${lang}${stars}</div>
@@ -275,23 +267,23 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-/* ---------- 2. Command palette (Ctrl/Cmd + K) ---------- */
+// Command palette (Ctrl/Cmd + K)
 function initCommandPalette() {
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
   const commands = [
-    { group: "Navigate", icon: "🏠", label: "Home", run: () => go("index.html") },
-    { group: "Navigate", icon: "🗂️", label: "Projects", run: () => go("projects.html") },
-    { group: "Navigate", icon: "📈", label: "Activity", run: () => go("activity.html") },
-    { group: "Navigate", icon: "👋", label: "About me", run: () => go("about.html") },
-    { group: "Navigate", icon: "✉️", label: "Contact", run: () => go("contact.html") },
-    { group: "Actions", icon: "🌓", label: "Toggle light / dark mode", run: () => document.querySelector(".theme-toggle")?.click() },
-    { group: "Actions", icon: "📋", label: "Copy e-mail address", run: copyEmail },
-    { group: "Actions", icon: "📄", label: "Download CV", run: () => go("cv/Alexander-Oberg-CV.pdf"), needsCv: true },
-    { group: "Actions", icon: "⬆️", label: "Back to top", run: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
-    { group: "Links", icon: "🐙", label: "GitHub profile", run: () => window.open(`https://github.com/${GITHUB_USER}`, "_blank") },
-    { group: "Links", icon: "💼", label: "LinkedIn", run: () => window.open("https://www.linkedin.com/in/alexander-%C3%B6berg-678250199/", "_blank") },
-    { group: "Fun", icon: "🎉", label: "Party mode", run: () => startParty() },
+    { group: "Navigate", label: "Home", run: () => go("index.html") },
+    { group: "Navigate", label: "Projects", run: () => go("projects.html") },
+    { group: "Navigate", label: "Activity", run: () => go("activity.html") },
+    { group: "Navigate", label: "About me", run: () => go("about.html") },
+    { group: "Navigate", label: "Contact", run: () => go("contact.html") },
+    { group: "Actions", label: "Toggle light / dark mode", run: () => document.querySelector(".theme-toggle")?.click() },
+    { group: "Actions", label: "Copy e-mail address", run: copyEmail },
+    { group: "Actions", label: "Download CV", run: () => go("cv/Alexander-Oberg-CV.pdf"), needsCv: true },
+    { group: "Actions", label: "Back to top", run: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
+    { group: "Links", label: "GitHub profile", run: () => window.open(`https://github.com/${GITHUB_USER}`, "_blank") },
+    { group: "Links", label: "LinkedIn", run: () => window.open("https://www.linkedin.com/in/alexander-%C3%B6berg-678250199/", "_blank") },
+    { group: "Fun", label: "Party mode", run: () => startParty() },
   ];
 
   // Build the palette markup once
@@ -347,7 +339,7 @@ function initCommandPalette() {
         group = c.group;
         html += `<li class="cmdk-group" role="presentation">${group}</li>`;
       }
-      html += `<li class="cmdk-item${i === selected ? " selected" : ""}" role="option" data-index="${i}" aria-selected="${i === selected}"><span class="icon">${c.icon}</span>${c.label}</li>`;
+      html += `<li class="cmdk-item${i === selected ? " selected" : ""}" role="option" data-index="${i}" aria-selected="${i === selected}">${c.label}</li>`;
     });
     list.innerHTML = html;
     list.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
@@ -426,13 +418,13 @@ function go(path) {
 async function copyEmail() {
   try {
     await navigator.clipboard.writeText(EMAIL);
-    showToast("E-mail copied to clipboard ✓");
+    showToast("E-mail address copied");
   } catch (e) {
     window.location.href = "mailto:" + EMAIL;
   }
 }
 
-/* ---------- 3. Konami code + console greeting ---------- */
+// Konami code + console greeting
 function initKonami() {
   const code = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
   let position = 0;
@@ -443,7 +435,7 @@ function initKonami() {
     if (position === code.length) {
       position = 0;
       startParty();
-      showToast("🎮 Konami code unlocked – nice!");
+      showToast("Konami code unlocked");
     }
   });
 }
@@ -499,22 +491,22 @@ function confetti() {
 
 function initConsoleMessage() {
   console.log(
-    "%c👋 Hi fellow developer!",
+    "%cHi there, fellow developer.",
     "font-size:20px;font-weight:bold;color:#7c9cff"
   );
   console.log(
-    `%cCurious how this site works? The code is on GitHub: https://github.com/${GITHUB_USER}\nLooking for a motivated junior developer? → ${EMAIL}\n\nPsst… try Ctrl + K, or the Konami code ↑↑↓↓←→←→BA`,
+    `%cThe code for this site is on GitHub: https://github.com/${GITHUB_USER}\nLooking for an intern? E-mail me at ${EMAIL}\n\nTip: press Ctrl + K, or try the Konami code (↑↑↓↓←→←→BA).`,
     "font-size:13px;color:#9aa3b5;line-height:1.6"
   );
 }
 
-/* ---------- 4. Show CV buttons only when HAS_CV is true ---------- */
+// Show CV buttons only when HAS_CV is true
 // The buttons are hidden in CSS until HAS_CV (top of this file) is true
 function initCvLinks() {
   if (HAS_CV) document.documentElement.dataset.cv = "yes";
 }
 
-/* ---------- 5. Headings "decode" when they scroll into view ---------- */
+// Headings "decode" when they scroll into view
 function initScramble() {
   if (reducedMotion) return;
   const headings = document.querySelectorAll(".section-heading h2, .page-header h1, .cta h2, .error-code");
@@ -554,7 +546,7 @@ function scramble(element, duration = 900) {
   requestAnimationFrame(frame);
 }
 
-/* ---------- 6. Buttons are pulled slightly towards the cursor ---------- */
+// Buttons are pulled slightly towards the cursor
 function initMagneticButtons() {
   if (reducedMotion || !canHover) return;
 
@@ -572,7 +564,7 @@ function initMagneticButtons() {
   });
 }
 
-/* ---------- 7. Contact form (Formspree, sent with fetch) ---------- */
+// Contact form (Formspree, sent with fetch)
 function initContactForm() {
   const form = document.querySelector(".contact-form");
   if (!form) return;
@@ -614,7 +606,7 @@ function initContactForm() {
 
       if (res.ok) {
         form.reset();
-        setStatus("success", "Thanks! Your message has been sent – I'll get back to you soon.");
+        setStatus("success", "Thanks, your message has been sent. I'll get back to you as soon as I can.");
         if (!reducedMotion) confetti();
         return;
       }
