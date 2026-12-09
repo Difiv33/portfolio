@@ -120,9 +120,12 @@
       <div class="container">
         <div class="section-heading reveal">
           <span class="label">Projects</span>
-          <h2>A few things I've built</h2>
+          <h2>Latest projects</h2>
         </div>
-        <div class="projects-grid">
+        <p class="gh-status projects-note reveal">My newest projects, straight from GitHub.</p>
+        <!-- features.js replaces these cards with the three most recently created repos.
+             The cards below are shown if GitHub can't be reached. -->
+        <div class="projects-grid" id="latest-projects">
           <article class="project-card reveal">
             <div class="project-thumb thumb-1">Avtalskollen</div>
             <div class="project-body">

@@ -12,6 +12,7 @@ const canHover = window.matchMedia("(hover: hover)").matches;
 
 document.addEventListener("DOMContentLoaded", () => {
   initGithubFeed();
+  initLatestProjects();
   initCommandPalette();
   initKonami();
   initConsoleMessage();
@@ -87,6 +88,75 @@ async function getJSON(url, key) {
     sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), data }));
   } catch (e) {}
   return data;
+}
+
+// Start page: show the three most recently created repos.
+// The card text and colour come from projects.html, so a project only has to be
+// described in one place. Repos without a card there get a card built from GitHub data.
+async function initLatestProjects() {
+  const grid = document.querySelector("#latest-projects");
+  if (!grid) return;
+
+  try {
+    const [repos, cards] = await Promise.all([getRepos(), getProjectCards()]);
+    const latest = [...repos]
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .slice(0, 3);
+    if (!latest.length) return; // keep the fallback cards
+
+    grid.innerHTML = latest
+      .map((repo, i) => {
+        const card = cards.get(repo.name.toLowerCase());
+        const html = card ? card.outerHTML : generatedCard(repo, i);
+        return html.replace('class="project-card', `class="project-card visible`);
+      })
+      .join("");
+
+    // Show when each project was started
+    grid.querySelectorAll(".project-thumb").forEach((thumb, i) => {
+      thumb.querySelector(".badge")?.remove();
+      thumb.insertAdjacentHTML("afterbegin", `<span class="badge">Created ${timeAgo(latest[i].created_at)}</span>`);
+    });
+
+    if (typeof initTiltCards === "function") initTiltCards();
+  } catch (err) {
+    // GitHub or projects.html couldn't be loaded – the fallback cards stay
+  }
+}
+
+// Reads the project cards on projects.html and maps them by repo name
+async function getProjectCards() {
+  const res = await fetch(SITE_ROOT + "projects.html");
+  if (!res.ok) throw new Error("projects.html responded " + res.status);
+  const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+
+  const cards = new Map();
+  doc.querySelectorAll(".project-card").forEach((card) => {
+    const link = card.querySelector(`a[href*="github.com/${GITHUB_USER}/"]`);
+    const name = link?.getAttribute("href").split(`github.com/${GITHUB_USER}/`)[1]?.split(/[/?#]/)[0];
+    if (name) cards.set(name.toLowerCase(), card);
+  });
+  return cards;
+}
+
+function generatedCard(repo, index) {
+  const title = capitalize(repo.name.replace(/[-_]/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2"));
+  const live = repo.homepage
+    ? `<a href="${repo.homepage}" target="_blank" rel="noopener">Live site ↗</a>`
+    : "";
+  return `
+    <article class="project-card reveal">
+      <div class="project-thumb thumb-${(index % 7) + 1}">${escapeHtml(title)}</div>
+      <div class="project-body">
+        <h3>${escapeHtml(title)}</h3>
+        <p>${repo.description ? escapeHtml(repo.description) : "No description yet."}</p>
+        <ul class="tags">${repo.language ? `<li>${escapeHtml(repo.language)}</li>` : ""}</ul>
+        <div class="project-links">
+          ${live}
+          <a href="${repo.html_url}" target="_blank" rel="noopener">View code on GitHub ↗</a>
+        </div>
+      </div>
+    </article>`;
 }
 
 // Adds up the commits in every repo and counts the number up on screen
