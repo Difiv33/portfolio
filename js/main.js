@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initSkillBars();
   initProjectFilter();
   initTiltCards();
+  initThumbFallback();
   initCursorGlow();
   initCopyEmail();
   setYear();
@@ -269,6 +270,18 @@ function initProjectFilter() {
         }
       });
     });
+  });
+}
+
+// If a project screenshot is missing, remove it so the coloured thumbnail shows instead.
+// Listens on the whole document so it also covers cards added later (Latest projects).
+function initThumbFallback() {
+  const drop = (img) => img.remove();
+  document.addEventListener("error", (e) => {
+    if (e.target.matches?.(".project-thumb img")) drop(e.target);
+  }, true);
+  document.querySelectorAll(".project-thumb img").forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) drop(img);
   });
 }
 
