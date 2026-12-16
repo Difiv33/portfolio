@@ -303,17 +303,28 @@ function commitItem(c) {
     </li>`;
 }
 
-// Recent pushes from GitHub's public activity feed
+// Recent pushes from GitHub's public activity feeds: my own account and the
+// alexanderoberg-dev organization (orgs have their own events endpoint).
+// The same push can show up in both feeds, so duplicates are removed by id.
+const GITHUB_EVENT_FEEDS = [
+  `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=100`,
+  "https://api.github.com/orgs/alexanderoberg-dev/events?per_page=100",
+];
+
 async function initGithubPushes() {
   const list = document.querySelector("#gh-pushes");
   if (!list) return;
 
   try {
-    const events = await getJSON(
-      `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=100`,
-      "gh-events"
+    const results = await Promise.allSettled(
+      GITHUB_EVENT_FEEDS.map((url, i) => getJSON(url, `gh-events-${i}`))
     );
-    const pushes = events.filter((e) => e.type === "PushEvent").slice(0, 8);
+    const seen = new Set();
+    const pushes = results
+      .flatMap((r) => (r.status === "fulfilled" ? r.value : []))
+      .filter((e) => e.type === "PushEvent" && !seen.has(e.id) && seen.add(e.id))
+      .sort((x, y) => new Date(y.created_at) - new Date(x.created_at))
+      .slice(0, 8);
     if (!pushes.length) throw new Error("No pushes");
 
     list.innerHTML = pushes.map(pushItem).join("");
