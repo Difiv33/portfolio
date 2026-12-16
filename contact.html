@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Contact Alexander Öberg, web development student looking for an internship.">
   <title>Contact | Alexander Öberg</title>
+  <link rel="alternate" hreflang="en" href="https://alexanderoberg.se/contact.html">
+  <link rel="alternate" hreflang="sv" href="https://alexanderoberg.se/sv/contact.html">
+  <link rel="alternate" hreflang="x-default" href="https://alexanderoberg.se/contact.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -33,6 +36,7 @@
         <li><a href="contact.html" class="active">Contact</a></li>
       </ul>
       <div class="nav-actions">
+        <a class="lang-switch" href="sv/contact.html" hreflang="sv" lang="sv" aria-label="På svenska">SV</a>
         <button class="theme-toggle" aria-label="Toggle theme">☀</button>
         <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
       </div>
@@ -74,6 +78,23 @@
         <!-- Right: the form. Sent to Formspree with JavaScript (see initContactForm in js/features.js).
              Without JavaScript it still works as a normal HTML form. -->
         <form class="contact-form reveal reveal-delay-1" action="https://formspree.io/f/mdeznwpr" method="POST" novalidate>
+          <!-- The choice decides which Formspree form the message goes to (data-action).
+               Job messages go to my own inbox, website enquiries to the firm's. -->
+          <fieldset class="topic-picker">
+            <legend>What is it about?</legend>
+            <div class="topic-options">
+              <label class="topic-option">
+                <input type="radio" name="topic" value="Job or internship" data-action="https://formspree.io/f/mdeznwpr" data-subject="New message from alexanderoberg.se" checked>
+                <span class="topic-title">Job or internship</span>
+                <span class="topic-desc">For employers and recruiters</span>
+              </label>
+              <label class="topic-option">
+                <input type="radio" name="topic" value="Website for a business or association" data-action="https://formspree.io/f/xgayzyrg" data-subject="Website enquiry from alexanderoberg.se">
+                <span class="topic-title">A website</span>
+                <span class="topic-desc">For a business or an association</span>
+              </label>
+            </div>
+          </fieldset>
           <div class="form-row">
             <label>Name
               <input type="text" name="name" required autocomplete="name" placeholder="Your name">
@@ -102,6 +123,7 @@
         <li><a href="https://github.com/Difiv33" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="https://www.linkedin.com/in/alexander-%C3%B6berg-678250199/" target="_blank" rel="noopener">LinkedIn</a></li>
         <li><a href="mailto:Alexander@kopmanholmen.se">E-mail</a></li>
+        <li><a href="sv/tjanster.html" hreflang="sv">Freelance</a></li>
       </ul>
     </div>
   </footer>

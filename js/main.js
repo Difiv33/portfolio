@@ -1,3 +1,11 @@
+// Language of the page, read from <html lang>. The Swedish version lives in /sv/
+const LANG = document.documentElement.lang === "sv" ? "sv" : "en";
+
+// Returns the English or the Swedish text depending on the page language
+function t(en, sv) {
+  return LANG === "sv" ? sv : en;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   initMobileMenu();
@@ -47,7 +55,9 @@ function initTheme() {
     root.dataset.theme = name;
     if (toggle) {
       toggle.textContent = name === "light" ? "☾" : "☀";
-      toggle.setAttribute("aria-label", `Switch to ${name === "light" ? "dark" : "light"} mode`);
+      toggle.setAttribute("aria-label", name === "light"
+        ? t("Switch to dark mode", "Byt till mörkt läge")
+        : t("Switch to light mode", "Byt till ljust läge"));
     }
   }
 }
@@ -336,7 +346,7 @@ function initCopyEmail() {
     const email = button.dataset.email;
     try {
       await navigator.clipboard.writeText(email);
-      showToast("E-mail address copied");
+      showToast(t("E-mail address copied", "E-postadressen är kopierad"));
     } catch (e) {
       window.location.href = "mailto:" + email;
     }

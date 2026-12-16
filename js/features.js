@@ -1,10 +1,13 @@
 // Root folder of the site, worked out from where this script lives.
 // Lets the same code build correct links from any page (also subfolders).
 const SITE_ROOT = new URL("..", document.currentScript.src).href;
+// Root of the pages in the current language (LANG and t() come from main.js)
+const PAGE_ROOT = LANG === "sv" ? SITE_ROOT + "sv/" : SITE_ROOT;
 const GITHUB_USER = "Difiv33"; // main profile, used for links
 // Every account whose public repos should be shown on the site
 const GITHUB_USERS = [GITHUB_USER, "alexanderoberg-dev"];
-const EMAIL = "Alexander@kopmanholmen.se";
+// The Swedish version is for the firm, so it uses the firm's address
+const EMAIL = t("Alexander@kopmanholmen.se", "kontakt@alexanderoberg.se");
 
 // Set to true when cv/Alexander-Oberg-CV.pdf exists, to show the CV buttons
 const HAS_CV = false;
@@ -44,7 +47,10 @@ async function initGithubFeed() {
       grid.innerHTML = repos.slice(0, limit).map(repoCard).join("");
     }
     if (status) {
-      status.textContent = `Sorted by latest push · ${repos.length} public ${repos.length === 1 ? "repository" : "repositories"}`;
+      status.textContent = t(
+        `Sorted by latest push · ${repos.length} public ${repos.length === 1 ? "repository" : "repositories"}`,
+        `Sorterat efter senaste push · ${repos.length} publika ${repos.length === 1 ? "repo" : "repon"}`
+      );
     }
 
     // Stats + language bar
@@ -59,7 +65,7 @@ async function initGithubFeed() {
   } catch (err) {
     if (grid) grid.innerHTML = "";
     if (status) {
-      status.innerHTML = `Couldn't load GitHub right now. <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">Visit my profile ↗</a>`;
+      status.innerHTML = `${t("Couldn't load GitHub right now.", "Det gick inte att hämta från GitHub just nu.")} <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">${t("Visit my profile ↗", "Besök min profil ↗")}</a>`;
     }
   }
 }
@@ -126,7 +132,7 @@ async function initLatestProjects() {
     // Show when each project was started
     grid.querySelectorAll(".project-thumb").forEach((thumb, i) => {
       thumb.querySelector(".badge")?.remove();
-      thumb.insertAdjacentHTML("afterbegin", `<span class="badge">Created ${timeAgo(latest[i].created_at)}</span>`);
+      thumb.insertAdjacentHTML("afterbegin", `<span class="badge">${t("Created", "Skapat")} ${timeAgo(latest[i].created_at)}</span>`);
     });
 
     if (typeof initTiltCards === "function") initTiltCards();
@@ -135,10 +141,10 @@ async function initLatestProjects() {
   }
 }
 
-// Reads the project cards on projects.html and maps them by repo name
+// Reads the project cards on projects.html (in the page's language) and maps them by repo name
 // (any GitHub account, so a moved repo still finds its card)
 async function getProjectCards() {
-  const res = await fetch(SITE_ROOT + "projects.html");
+  const res = await fetch(PAGE_ROOT + "projects.html");
   if (!res.ok) throw new Error("projects.html responded " + res.status);
   const doc = new DOMParser().parseFromString(await res.text(), "text/html");
 
@@ -155,18 +161,18 @@ async function getProjectCards() {
 function generatedCard(repo, index) {
   const title = capitalize(repo.name.replace(/[-_]/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2"));
   const live = repo.homepage
-    ? `<a href="${repo.homepage}" target="_blank" rel="noopener">Live site ↗</a>`
+    ? `<a href="${repo.homepage}" target="_blank" rel="noopener">${t("Live site ↗", "Besök sidan ↗")}</a>`
     : "";
   return `
     <article class="project-card reveal">
       <div class="project-thumb thumb-${(index % 7) + 1}">${escapeHtml(title)}</div>
       <div class="project-body">
         <h3>${escapeHtml(title)}</h3>
-        <p>${repo.description ? escapeHtml(repo.description) : "No description yet."}</p>
+        <p>${repo.description ? escapeHtml(repo.description) : t("No description yet.", "Ingen beskrivning än.")}</p>
         <ul class="tags">${repo.language ? `<li>${escapeHtml(repo.language)}</li>` : ""}</ul>
         <div class="project-links">
           ${live}
-          <a href="${repo.html_url}" target="_blank" rel="noopener">View code on GitHub ↗</a>
+          <a href="${repo.html_url}" target="_blank" rel="noopener">${t("View code on GitHub ↗", "Se koden på GitHub ↗")}</a>
         </div>
       </div>
     </article>`;
@@ -279,7 +285,7 @@ async function initGithubEvents() {
 
     list.innerHTML = commits.map(commitItem).join("");
   } catch (err) {
-    list.innerHTML = `<li class="gh-event-empty">Couldn't load recent commits right now. <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">See them on GitHub ↗</a></li>`;
+    list.innerHTML = `<li class="gh-event-empty">${t("Couldn't load recent commits right now.", "Det gick inte att hämta de senaste commitsen just nu.")} <a class="read-more" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">${t("See them on GitHub ↗", "Se dem på GitHub ↗")}</a></li>`;
   }
 }
 
@@ -297,7 +303,7 @@ function commitItem(c) {
       </div>
       <div class="commit-meta">
         <code>${c.sha.slice(0, 7)}</code>
-        <span>in</span>
+        <span>${t("in", "i")}</span>
         <a href="${c.repoUrl}" target="_blank" rel="noopener">${escapeHtml(c.repoName)}</a>
       </div>
     </li>`;
@@ -329,7 +335,7 @@ async function initGithubPushes() {
 
     list.innerHTML = pushes.map(pushItem).join("");
   } catch (err) {
-    list.innerHTML = `<li class="gh-event-empty">No public pushes in the last 30 days.</li>`;
+    list.innerHTML = `<li class="gh-event-empty">${t("No public pushes in the last 30 days.", "Inga publika pushar de senaste 30 dagarna.")}</li>`;
   }
 }
 
@@ -340,16 +346,18 @@ function pushItem(event) {
   const { before, head } = event.payload;
   const repoUrl = `https://github.com/${event.repo.name}`;
 
-  const what = count ? `${count} ${count === 1 ? "commit" : "commits"} to` : "to";
+  const what = count
+    ? `${count} ${count === 1 ? "commit" : "commits"} ${t("to", "till")}`
+    : t("to", "till");
   const compare =
     before && head && !/^0+$/.test(before)
-      ? `<a href="${repoUrl}/compare/${before.slice(0, 7)}...${head.slice(0, 7)}" target="_blank" rel="noopener">View changes ↗</a>`
+      ? `<a href="${repoUrl}/compare/${before.slice(0, 7)}...${head.slice(0, 7)}" target="_blank" rel="noopener">${t("View changes ↗", "Se ändringarna ↗")}</a>`
       : "";
 
   return `
     <li class="gh-event">
       <div class="gh-event-top">
-        <span>Pushed ${what} <a href="${repoUrl}" target="_blank" rel="noopener">${escapeHtml(repo)}</a>${branch ? ` <span class="branch">${escapeHtml(branch)}</span>` : ""}</span>
+        <span>${t("Pushed", "Pushade")} ${what} <a href="${repoUrl}" target="_blank" rel="noopener">${escapeHtml(repo)}</a>${branch ? ` <span class="branch">${escapeHtml(branch)}</span>` : ""}</span>
         <time datetime="${event.created_at}">${timeAgo(event.created_at)}</time>
       </div>
       ${compare || head ? `<div class="commit-meta">${head ? `<code>${head.slice(0, 7)}</code>` : ""}${compare}</div>` : ""}
@@ -358,12 +366,12 @@ function pushItem(event) {
 
 function shortTimeAgo(dateString) {
   const minutes = Math.round((Date.now() - new Date(dateString)) / 60000);
-  if (minutes < 60) return `${Math.max(minutes, 1)}m ago`;
+  if (minutes < 60) return t(`${Math.max(minutes, 1)}m ago`, `${Math.max(minutes, 1)} min sedan`);
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return t(`${hours}h ago`, `${hours} tim sedan`);
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  return `${Math.round(days / 30)}mo ago`;
+  if (days < 30) return t(`${days}d ago`, `${days} d sedan`);
+  return t(`${Math.round(days / 30)}mo ago`, `${Math.round(days / 30)} mån sedan`);
 }
 
 const LANG_COLORS = {
@@ -384,9 +392,9 @@ function repoCard(repo) {
   const stars = repo.stargazers_count ? `<span>★ ${repo.stargazers_count}</span>` : "";
   return `
     <a class="gh-card reveal visible" href="${repo.html_url}" target="_blank" rel="noopener">
-      <div class="gh-top"><span>Repository</span><span>Updated ${timeAgo(repo.pushed_at)}</span></div>
+      <div class="gh-top"><span>${t("Repository", "Repo")}</span><span>${t("Updated", "Uppdaterat")} ${timeAgo(repo.pushed_at)}</span></div>
       <h3>${escapeHtml(repo.name)}</h3>
-      <p>${repo.description ? escapeHtml(repo.description) : "No description yet."}</p>
+      <p>${repo.description ? escapeHtml(repo.description) : t("No description yet.", "Ingen beskrivning än.")}</p>
       <div class="gh-meta">${lang}${stars}</div>
     </a>`;
 }
@@ -397,11 +405,11 @@ function timeAgo(dateString) {
     ["year", 31536000], ["month", 2592000], ["week", 604800],
     ["day", 86400], ["hour", 3600], ["minute", 60],
   ];
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: "auto" });
   for (const [unit, size] of units) {
     if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
   }
-  return "just now";
+  return t("just now", "nyss");
 }
 
 function escapeHtml(text) {
@@ -414,20 +422,27 @@ function escapeHtml(text) {
 function initCommandPalette() {
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
+  const gNav = t("Navigate", "Gå till");
+  const gActions = t("Actions", "Åtgärder");
+  const gLinks = t("Links", "Länkar");
+  const langLink = document.querySelector(".lang-switch");
+
   const commands = [
-    { group: "Navigate", label: "Home", run: () => go("index.html") },
-    { group: "Navigate", label: "Projects", run: () => go("projects.html") },
-    { group: "Navigate", label: "Activity", run: () => go("activity.html") },
-    { group: "Navigate", label: "About me", run: () => go("about.html") },
-    { group: "Navigate", label: "Contact", run: () => go("contact.html") },
-    { group: "Actions", label: "Toggle light / dark mode", run: () => document.querySelector(".theme-toggle")?.click() },
-    { group: "Actions", label: "Copy e-mail address", run: copyEmail },
-    { group: "Actions", label: "Download CV", run: () => go("cv/Alexander-Oberg-CV.pdf"), needsCv: true },
-    { group: "Actions", label: "Back to top", run: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
-    { group: "Links", label: "GitHub profile", run: () => window.open(`https://github.com/${GITHUB_USER}`, "_blank") },
-    { group: "Links", label: "LinkedIn", run: () => window.open("https://www.linkedin.com/in/alexander-%C3%B6berg-678250199/", "_blank") },
-    { group: "Fun", label: "Party mode", run: () => startParty() },
-  ];
+    { group: gNav, label: t("Home", "Hem"), run: () => go("index.html") },
+    { group: gNav, label: t("Projects", "Projekt"), run: () => go("projects.html") },
+    { group: gNav, label: t("Activity", "Aktivitet"), run: () => go("activity.html") },
+    { group: gNav, label: t("About me", "Om mig"), run: () => go("about.html") },
+    { group: gNav, label: t("Contact", "Kontakt"), run: () => go("contact.html") },
+    { group: gNav, label: t("Freelance: websites for businesses and associations", "Hemsidor för företag och föreningar"), run: () => window.location.href = SITE_ROOT + "sv/tjanster.html" },
+    { group: gActions, label: t("Toggle light / dark mode", "Växla ljust / mörkt läge"), run: () => document.querySelector(".theme-toggle")?.click() },
+    { group: gActions, label: t("Show this page in Swedish", "Visa sidan på engelska"), run: () => langLink?.click(), needsLangLink: true },
+    { group: gActions, label: t("Copy e-mail address", "Kopiera e-postadressen"), run: copyEmail },
+    { group: gActions, label: t("Download CV", "Ladda ner CV"), run: () => window.location.href = SITE_ROOT + "cv/Alexander-Oberg-CV.pdf", needsCv: true },
+    { group: gActions, label: t("Back to top", "Till toppen"), run: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
+    { group: gLinks, label: t("GitHub profile", "GitHub-profil"), run: () => window.open(`https://github.com/${GITHUB_USER}`, "_blank") },
+    { group: gLinks, label: "LinkedIn", run: () => window.open("https://www.linkedin.com/in/alexander-%C3%B6berg-678250199/", "_blank") },
+    { group: t("Fun", "Kul"), label: t("Party mode", "Festläge"), run: () => startParty() },
+  ].filter((c) => !c.needsLangLink || langLink);
 
   // Build the palette markup once
   const palette = document.createElement("div");
@@ -435,13 +450,13 @@ function initCommandPalette() {
   palette.hidden = true;
   palette.setAttribute("role", "dialog");
   palette.setAttribute("aria-modal", "true");
-  palette.setAttribute("aria-label", "Command palette");
+  palette.setAttribute("aria-label", t("Command palette", "Kommandomeny"));
   palette.innerHTML = `
     <div class="cmdk-backdrop"></div>
     <div class="cmdk-panel">
-      <input class="cmdk-input" type="text" placeholder="Type a command or search…" aria-label="Search commands" autocomplete="off">
+      <input class="cmdk-input" type="text" placeholder="${t("Type a command or search…", "Skriv ett kommando eller sök…")}" aria-label="${t("Search commands", "Sök kommandon")}" autocomplete="off">
       <ul class="cmdk-list" role="listbox"></ul>
-      <div class="cmdk-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> select</span><span><kbd>esc</kbd> close</span></div>
+      <div class="cmdk-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> ${t("navigate", "bläddra")}</span><span><kbd>↵</kbd> ${t("select", "välj")}</span><span><kbd>esc</kbd> ${t("close", "stäng")}</span></div>
     </div>`;
   document.body.appendChild(palette);
 
@@ -456,7 +471,7 @@ function initCommandPalette() {
   if (actions) {
     const trigger = document.createElement("button");
     trigger.className = "cmdk-trigger";
-    trigger.setAttribute("aria-label", "Open command palette");
+    trigger.setAttribute("aria-label", t("Open command palette", "Öppna kommandomenyn"));
     trigger.innerHTML = `<kbd>${isMac ? "⌘" : "Ctrl"}</kbd><kbd>K</kbd>`;
     trigger.addEventListener("click", open);
     actions.prepend(trigger);
@@ -471,7 +486,7 @@ function initCommandPalette() {
     selected = Math.min(selected, Math.max(visible.length - 1, 0));
 
     if (!visible.length) {
-      list.innerHTML = `<li class="cmdk-empty">No results for "${escapeHtml(input.value)}"</li>`;
+      list.innerHTML = `<li class="cmdk-empty">${t("No results for", "Inga träffar för")} "${escapeHtml(input.value)}"</li>`;
       return;
     }
 
@@ -554,14 +569,15 @@ function initCommandPalette() {
   palette.querySelector(".cmdk-backdrop").addEventListener("click", close);
 }
 
+// Opens a page in the current language
 function go(path) {
-  window.location.href = SITE_ROOT + path;
+  window.location.href = PAGE_ROOT + path;
 }
 
 async function copyEmail() {
   try {
     await navigator.clipboard.writeText(EMAIL);
-    showToast("E-mail address copied");
+    showToast(t("E-mail address copied", "E-postadressen är kopierad"));
   } catch (e) {
     window.location.href = "mailto:" + EMAIL;
   }
@@ -578,7 +594,7 @@ function initKonami() {
     if (position === code.length) {
       position = 0;
       startParty();
-      showToast("Konami code unlocked");
+      showToast(t("Konami code unlocked", "Konamikoden upplåst"));
     }
   });
 }
@@ -713,7 +729,19 @@ function initContactForm() {
   if (!form) return;
   const status = form.querySelector(".form-status");
   const button = form.querySelector("button[type=submit]");
-  const fields = form.querySelectorAll("input[name]:not([type=hidden]):not(.hp), textarea[name]");
+  const fields = form.querySelectorAll("input[name]:not([type=hidden]):not([type=radio]):not(.hp), textarea[name]");
+  const subject = form.querySelector('input[name="_subject"]');
+
+  // "What is it about?" – each choice has its own Formspree form (data-action)
+  // and subject line, so job messages and website enquiries end up in different inboxes
+  function syncTopic() {
+    const topic = form.querySelector('input[name="topic"]:checked');
+    if (!topic) return;
+    form.action = topic.dataset.action;
+    if (subject && topic.dataset.subject) subject.value = topic.dataset.subject;
+  }
+  form.querySelectorAll('input[name="topic"]').forEach((radio) => radio.addEventListener("change", syncTopic));
+  syncTopic();
 
   // Clear a field's error as soon as the visitor fixes it
   fields.forEach((field) =>
@@ -728,8 +756,8 @@ function initContactForm() {
     fields.forEach((field) => field.toggleAttribute("aria-invalid", invalid.includes(field)));
     if (invalid.length) {
       setStatus("error", invalid.length === 1 && invalid[0].type === "email" && invalid[0].value
-        ? "Please enter a valid e-mail address."
-        : "Please fill in all fields.");
+        ? t("Please enter a valid e-mail address.", "Skriv en giltig e-postadress.")
+        : t("Please fill in all fields.", "Fyll i alla fält."));
       invalid[0].focus();
       return;
     }
@@ -737,7 +765,7 @@ function initContactForm() {
     // 2. Send to Formspree
     button.disabled = true;
     button.dataset.label ??= button.textContent;
-    button.textContent = "Sending…";
+    button.textContent = t("Sending…", "Skickar…");
     setStatus("", "");
 
     try {
@@ -748,8 +776,15 @@ function initContactForm() {
       });
 
       if (res.ok) {
+        // Clear the fields but keep the chosen topic
+        const topic = form.querySelector('input[name="topic"]:checked');
         form.reset();
-        setStatus("success", "Thanks, your message has been sent. I'll get back to you as soon as I can.");
+        if (topic) topic.checked = true;
+        syncTopic();
+        setStatus("success", t(
+          "Thanks, your message has been sent. I'll get back to you as soon as I can.",
+          "Tack, ditt meddelande är skickat. Jag hör av mig så snart jag kan."
+        ));
         if (!reducedMotion) confetti();
         return;
       }
@@ -759,10 +794,16 @@ function initContactForm() {
       const errors = result.errors || [];
       errors.forEach((err) => form.querySelector(`[name="${err.field}"]`)?.setAttribute("aria-invalid", ""));
       const message = errors.map((err) => (err.field ? `${capitalize(err.field)} ${err.message}` : err.message)).join(" ");
-      setStatus("error", message || `Something went wrong. Please e-mail me directly at ${EMAIL}.`);
+      setStatus("error", message || t(
+        `Something went wrong. Please e-mail me directly at ${EMAIL}.`,
+        `Något gick fel. Mejla mig gärna direkt på ${EMAIL}.`
+      ));
     } catch (err) {
       // Network problem (offline, blocked etc.)
-      setStatus("error", `Couldn't send the message. Please e-mail me directly at ${EMAIL}.`);
+      setStatus("error", t(
+        `Couldn't send the message. Please e-mail me directly at ${EMAIL}.`,
+        `Meddelandet gick inte att skicka. Mejla mig gärna direkt på ${EMAIL}.`
+      ));
     } finally {
       button.disabled = false;
       button.textContent = button.dataset.label;

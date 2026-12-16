@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Alexander Öberg is a web development student. Here are the projects he has built with HTML, CSS and JavaScript.">
   <title>Alexander Öberg | Web Developer</title>
+  <link rel="alternate" hreflang="en" href="https://alexanderoberg.se/">
+  <link rel="alternate" hreflang="sv" href="https://alexanderoberg.se/sv/">
+  <link rel="alternate" hreflang="x-default" href="https://alexanderoberg.se/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -33,6 +36,7 @@
         <li><a href="contact.html">Contact</a></li>
       </ul>
       <div class="nav-actions">
+        <a class="lang-switch" href="sv/index.html" hreflang="sv" lang="sv" aria-label="På svenska">SV</a>
         <button class="theme-toggle" aria-label="Toggle theme">☀</button>
         <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
       </div>
@@ -166,8 +170,33 @@
       </div>
     </section>
 
-    <!-- Call to action -->
+    <!-- Freelance -->
     <section>
+      <div class="container freelance">
+        <div class="section-heading reveal">
+          <span class="label label-firm">Freelance</span>
+          <h2>I also build websites for small businesses and associations</h2>
+        </div>
+        <p class="reveal">
+          Alongside my studies I run a small sole proprietorship where I build
+          websites for small businesses and associations in Malmö. My first
+          client was my own housing association, Brf Glasbruksgatan, where I'm
+          chairman of the board.
+        </p>
+        <p class="reveal">
+          New sites are built on a template I made with Eleventy. They are hosted
+          on Cloudflare Pages, and the client edits the content through Pages CMS,
+          so nobody has to touch code to post an update.
+        </p>
+        <div class="hero-buttons reveal">
+          <a href="sv/tjanster.html" class="btn btn-outline" hreflang="sv">Read more (in Swedish) →</a>
+          <a href="https://hemsidemall.pages.dev" class="btn btn-outline" target="_blank" rel="noopener">See the demo site ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call to action -->
+    <section class="section-alt">
       <div class="container cta reveal">
         <h2>Looking for an <span class="gradient-text">intern</span>?</h2>
         <p>I'm looking for an internship or a junior role. Send me a message and tell me a bit about your team.</p>
@@ -183,6 +212,7 @@
         <li><a href="https://github.com/Difiv33" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="https://www.linkedin.com/in/alexander-%C3%B6berg-678250199/" target="_blank" rel="noopener">LinkedIn</a></li>
         <li><a href="mailto:Alexander@kopmanholmen.se">E-mail</a></li>
+        <li><a href="sv/tjanster.html" hreflang="sv">Freelance</a></li>
       </ul>
     </div>
   </footer>
