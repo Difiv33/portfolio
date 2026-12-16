@@ -1,7 +1,9 @@
 // Root folder of the site, worked out from where this script lives.
 // Lets the same code build correct links from any page (also subfolders).
 const SITE_ROOT = new URL("..", document.currentScript.src).href;
-const GITHUB_USER = "Difiv33";
+const GITHUB_USER = "Difiv33"; // main profile, used for links
+// Every account whose public repos should be shown on the site
+const GITHUB_USERS = [GITHUB_USER, "alexanderoberg-dev"];
 const EMAIL = "Alexander@kopmanholmen.se";
 
 // Set to true when cv/Alexander-Oberg-CV.pdf exists, to show the CV buttons
@@ -62,14 +64,23 @@ async function initGithubFeed() {
   }
 }
 
-// All public, non-forked repos, newest push first. The promise is shared,
-// so the cards and the timeline only ask GitHub once.
+// All public, non-forked repos from every account, newest push first.
+// The promise is shared, so the cards and the timeline only ask GitHub once.
+// If one account can't be loaded, the repos from the others are still shown.
 let reposPromise = null;
 function getRepos() {
-  reposPromise ??= getJSON(
-    `https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=100`,
-    "gh-repos"
-  ).then((repos) => repos.filter((r) => !r.fork));
+  reposPromise ??= Promise.allSettled(
+    GITHUB_USERS.map((user) =>
+      getJSON(`https://api.github.com/users/${user}/repos?sort=pushed&per_page=100`, `gh-repos-${user.toLowerCase()}`)
+    )
+  ).then((results) => {
+    const loaded = results.filter((r) => r.status === "fulfilled");
+    if (!loaded.length) throw results[0].reason;
+    return loaded
+      .flatMap((r) => r.value)
+      .filter((r) => !r.fork)
+      .sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at));
+  });
   return reposPromise;
 }
 
@@ -125,6 +136,7 @@ async function initLatestProjects() {
 }
 
 // Reads the project cards on projects.html and maps them by repo name
+// (any GitHub account, so a moved repo still finds its card)
 async function getProjectCards() {
   const res = await fetch(SITE_ROOT + "projects.html");
   if (!res.ok) throw new Error("projects.html responded " + res.status);
@@ -132,9 +144,10 @@ async function getProjectCards() {
 
   const cards = new Map();
   doc.querySelectorAll(".project-card").forEach((card) => {
-    const link = card.querySelector(`a[href*="github.com/${GITHUB_USER}/"]`);
-    const name = link?.getAttribute("href").split(`github.com/${GITHUB_USER}/`)[1]?.split(/[/?#]/)[0];
-    if (name) cards.set(name.toLowerCase(), card);
+    const link = [...card.querySelectorAll('a[href*="github.com/"]')]
+      .map((a) => a.getAttribute("href").match(/github\.com\/[^/]+\/([^/?#]+)/))
+      .find(Boolean);
+    if (link) cards.set(link[1].toLowerCase(), card);
   });
   return cards;
 }
@@ -174,13 +187,13 @@ async function showTotalCommits(repos) {
 // GitHub has no "total" field, so ask for one commit per page and read
 // the number of the last page from the Link header. That number is the count.
 async function countCommits(repo) {
-  const key = `gh-count-${repo.name}`;
+  const key = `gh-count-${repo.full_name.toLowerCase()}`;
   try {
     const cached = JSON.parse(sessionStorage.getItem(key));
     if (cached && Date.now() - cached.time < 10 * 60 * 1000) return cached.count;
   } catch (e) {}
 
-  const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${repo.name}/commits?per_page=1`);
+  const res = await fetch(`https://api.github.com/repos/${repo.full_name}/commits?per_page=1`);
   if (res.status === 409) return 0; // empty repository
   if (!res.ok) throw new Error("GitHub responded " + res.status);
 
@@ -250,10 +263,10 @@ async function initGithubEvents() {
     const perRepo = await Promise.all(
       repos.map((repo) =>
         getJSON(
-          `https://api.github.com/repos/${GITHUB_USER}/${repo.name}/commits?per_page=6`,
-          `gh-commits-${repo.name}`
+          `https://api.github.com/repos/${repo.full_name}/commits?per_page=6`,
+          `gh-commits-${repo.full_name.toLowerCase()}`
         )
-          .then((commits) => commits.map((c) => ({ ...c, repoName: repo.name })))
+          .then((commits) => commits.map((c) => ({ ...c, repoName: repo.name, repoUrl: repo.html_url })))
           .catch(() => []) // an empty repo answers with an error – just skip it
       )
     );
@@ -285,7 +298,7 @@ function commitItem(c) {
       <div class="commit-meta">
         <code>${c.sha.slice(0, 7)}</code>
         <span>in</span>
-        <a href="https://github.com/${GITHUB_USER}/${c.repoName}" target="_blank" rel="noopener">${escapeHtml(c.repoName)}</a>
+        <a href="${c.repoUrl}" target="_blank" rel="noopener">${escapeHtml(c.repoName)}</a>
       </div>
     </li>`;
 }
