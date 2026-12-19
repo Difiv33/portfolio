@@ -768,10 +768,18 @@ function initContactForm() {
     button.textContent = t("Sending…", "Skickar…");
     setStatus("", "");
 
+    // Formspree uses the visitor's address as Reply-To, so pressing Reply in the
+    // inbox answers them directly. The name goes into the subject line.
+    const data = new FormData(form);
+    const email = data.get("email");
+    const name = (data.get("name") || "").trim();
+    if (email) data.set("_replyto", email);
+    if (name) data.set("_subject", `${data.get("_subject")} (${name})`);
+
     try {
       const res = await fetch(form.action, {
         method: "POST",
-        body: new FormData(form),
+        body: data,
         headers: { Accept: "application/json" },
       });
 
