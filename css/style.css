@@ -1903,3 +1903,56 @@ kbd {
     grid-template-columns: 1fr;
   }
 }
+
+/* Privacy policy (privacy.html, sv/integritet.html) */
+.legal {
+  max-width: 760px;
+}
+
+.legal p,
+.legal li {
+  color: var(--text-muted);
+  margin-bottom: 1.2rem;
+}
+
+.legal h2 {
+  font-size: 1.5rem;
+  margin: 2.5rem 0 1rem;
+}
+
+.legal ul {
+  padding-left: 1.3rem;
+  margin-bottom: 1.2rem;
+}
+
+.legal li {
+  margin-bottom: 0.5rem;
+}
+
+.legal-updated {
+  font-size: 0.9rem;
+}
+
+.legal-details {
+  border-left: 3px solid var(--firm-orange);
+  padding-left: 1rem;
+}
+
+/* Short privacy note under the contact form */
+.form-note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Firm details under the footer on the Swedish pages */
+.firm-details p {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 520px) {
+  .firm-details p {
+    text-align: center;
+  }
+}
