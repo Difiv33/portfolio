@@ -6,6 +6,9 @@ const PAGE_ROOT = LANG === "sv" ? SITE_ROOT + "sv/" : SITE_ROOT;
 const GITHUB_USER = "Difiv33"; // main profile, used for links
 // Every account whose public repos should be shown on the site
 const GITHUB_USERS = [GITHUB_USER, "alexanderoberg-dev"];
+// Repos that should never show up on the site (lower case)
+const HIDDEN_REPOS = ["assignment1", "assignment2webbteknik1", "assignment3webbteknik1"];
+const isHidden = (name) => HIDDEN_REPOS.includes(name.toLowerCase());
 // The Swedish version is for the firm, so it uses the firm's address
 const EMAIL = t("Alexander@kopmanholmen.se", "kontakt@alexanderoberg.se");
 
@@ -70,7 +73,7 @@ async function initGithubFeed() {
   }
 }
 
-// All public, non-forked repos from every account, newest push first.
+// All public, non-forked, non-hidden repos from every account, newest push first.
 // The promise is shared, so the cards and the timeline only ask GitHub once.
 // If one account can't be loaded, the repos from the others are still shown.
 let reposPromise = null;
@@ -84,7 +87,7 @@ function getRepos() {
     if (!loaded.length) throw results[0].reason;
     return loaded
       .flatMap((r) => r.value)
-      .filter((r) => !r.fork)
+      .filter((r) => !r.fork && !isHidden(r.name))
       .sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at));
   });
   return reposPromise;
@@ -328,7 +331,7 @@ async function initGithubPushes() {
     const seen = new Set();
     const pushes = results
       .flatMap((r) => (r.status === "fulfilled" ? r.value : []))
-      .filter((e) => e.type === "PushEvent" && !seen.has(e.id) && seen.add(e.id))
+      .filter((e) => e.type === "PushEvent" && !isHidden(e.repo.name.split("/")[1]) && !seen.has(e.id) && seen.add(e.id))
       .sort((x, y) => new Date(y.created_at) - new Date(x.created_at))
       .slice(0, 8);
     if (!pushes.length) throw new Error("No pushes");
