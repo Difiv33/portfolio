@@ -257,8 +257,7 @@ function initSkillBars() {
 // Filter projects by category
 function initProjectFilter() {
   const buttons = document.querySelectorAll(".filter-btn");
-  const cards = document.querySelectorAll(".project-card[data-category]");
-  if (!buttons.length || !cards.length) return;
+  if (!buttons.length) return;
 
   buttons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -267,7 +266,8 @@ function initProjectFilter() {
 
       const filter = button.dataset.filter;
 
-      cards.forEach((card) => {
+      // Looked up on every click, so cards added later from GitHub are included
+      document.querySelectorAll(".project-card[data-category]").forEach((card) => {
         const categories = card.dataset.category.split(" ");
         const show = filter === "all" || categories.includes(filter);
 
@@ -296,9 +296,8 @@ function initThumbFallback() {
 }
 
 // Subtle 3D tilt on project cards (desktop only)
-function initTiltCards() {
+function initTiltCards(cards = document.querySelectorAll(".project-card")) {
   if (!window.matchMedia("(hover: hover)").matches) return;
-  const cards = document.querySelectorAll(".project-card");
 
   cards.forEach((card) => {
     card.addEventListener("mousemove", (e) => {

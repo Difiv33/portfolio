@@ -21,6 +21,7 @@ const canHover = window.matchMedia("(hover: hover)").matches;
 document.addEventListener("DOMContentLoaded", () => {
   initGithubFeed();
   initLatestProjects();
+  initMoreProjects();
   initCommandPalette();
   initKonami();
   initConsoleMessage();
@@ -144,15 +145,57 @@ async function initLatestProjects() {
   }
 }
 
-// Reads the project cards on projects.html (in the page's language) and maps them by repo name
-// (any GitHub account, so a moved repo still finds its card)
+// Projects page: add a card for every repo that doesn't have a handwritten one,
+// newest first. If GitHub can't be reached the handwritten cards are still there.
+async function initMoreProjects() {
+  const grid = document.querySelector("#all-projects");
+  if (!grid) return;
+
+  try {
+    const repos = await getRepos();
+    const handwritten = mapCardsByRepo(grid);
+    const missing = repos
+      .filter((repo) => !handwritten.has(repo.name.toLowerCase()))
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+    // Respect the filter if a button was clicked while the repos were loading
+    const filter = document.querySelector(".filter-btn.active")?.dataset.filter || "all";
+
+    const added = missing.map((repo, i) => {
+      const template = document.createElement("template");
+      template.innerHTML = generatedCard(repo, i).trim();
+      const card = template.content.firstElementChild;
+      const category = repoCategory(repo);
+      card.dataset.category = category;
+      card.classList.add("visible");
+      card.classList.toggle("hidden", filter !== "all" && category !== filter);
+      grid.append(card);
+      return card;
+    });
+    initTiltCards(added);
+  } catch (err) {
+    // GitHub couldn't be loaded – the handwritten cards stay
+  }
+}
+
+// Filter category from the repo's main language. Other languages only show under "All".
+function repoCategory(repo) {
+  if (["HTML", "CSS", "SCSS", "Nunjucks"].includes(repo.language)) return "html-css";
+  if (["JavaScript", "TypeScript"].includes(repo.language)) return "javascript";
+  return "other";
+}
+
+// Reads the project cards on projects.html (in the page's language)
 async function getProjectCards() {
   const res = await fetch(PAGE_ROOT + "projects.html");
   if (!res.ok) throw new Error("projects.html responded " + res.status);
-  const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+  return mapCardsByRepo(new DOMParser().parseFromString(await res.text(), "text/html"));
+}
 
+// Maps project cards by repo name (any GitHub account, so a moved repo still finds its card)
+function mapCardsByRepo(root) {
   const cards = new Map();
-  doc.querySelectorAll(".project-card").forEach((card) => {
+  root.querySelectorAll(".project-card").forEach((card) => {
     const link = [...card.querySelectorAll('a[href*="github.com/"]')]
       .map((a) => a.getAttribute("href").match(/github\.com\/[^/]+\/([^/?#]+)/))
       .find(Boolean);
